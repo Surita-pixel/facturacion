@@ -1,0 +1,88 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+{% block css %}
+    <!-- DataTables CSS -->
+    <link href="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.css')}}" rel="stylesheet">
+    <!-- DataTables Responsive CSS -->
+    <link href="{{asset('recursos/bower_components/datatables-responsive/css/dataTables.responsive.css')}}" rel="stylesheet">
+{% endblock %}
+{% block panel_title %}
+    <i class="fa fa-bar-chart-o fa-fw"></i> Productos ATS
+    <div class="pull-right">
+        <a href="{{ path('producto_new') }}">
+            <button class="btn btn-primary link-boton">
+                <i class="fa fa-plus-circle"></i>
+                Nuevo
+            </button>
+        </a>
+    </div>
+{% endblock %}
+{% block content %}
+    {% for flashMessage in app.session.flashbag.get('notice') %}
+        <div class="col-sm-12 alert alert-success alert-dismissable">
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+            <h4><strong>Carga Exitosa</strong></h4>
+            <p>{{ flashMessage }}</p>
+        </div>
+    {% endfor %}
+    {% for flashMessage in app.session.flashbag.get('error') %}
+        <div class="col-sm-12 alert alert-danger alert-dismissable">
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+            <h4><strong>Ha ocurrido un error!</strong></h4>
+            <p>{{ flashMessage }}</p>
+        </div>
+    {% endfor %}
+    <form action="{{ path('ats_action') }}" method="POST">
+     <div class="form-group">
+        <label class="form-check-label" for="exampleCheck1">Tipo de declaracion</label>
+
+        <select class="form-select" aria-label="Default select example" id="declaracion" name="declaracion">
+            <option value="mensual" selected>Mensual</option>
+            <option value="semestral">Semestral</option>  
+        </select>
+        
+    </div>
+    <div id="semestral" style="display:none;">  
+         <div class="form-group">
+            <label class="form-check-label" for="exampleCheck1">Año</label>
+            <input type="number" min="2015"  name="anual">
+        </div>
+         <div class="form-group">
+            <label class="form-check-label" for="exampleCheck1">Tipo de Semestre</label>
+
+            <select class="form-select" aria-label="Default select example" name="semestre">
+                <option value="1" selected>1er Semestre</option>
+                <option value="2">2do Semestre</option>  
+            </select>    
+        </div>
+    </div>
+    <div id="mensual">  
+         <div class="form-group">
+            <label class="form-check-label" for="exampleCheck1">Mes</label>
+            <input type="month" name="mes">
+        </div>  
+    </div>
+     <div class="form-group">
+        <button type="submit"  class="btn btn-success" style="margin-top: 12px;">Generar XML</button>
+    </div>
+    </form>
+{% endblock %}
+{% block javascript %}
+    <!-- DataTables JavaScript -->
+    <script src="{{asset('recursos/bower_components/datatables/media/js/jquery.dataTables.min.js')}}"></script>
+    <script src="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.min.js')}}"></script>
+    <script src="{{asset('recursos/js/script.js')}}"></script>
+    <script>
+        $('#declaracion').on('change', function() {
+            
+            var valor = this.value
+            if(valor === "semestral"){
+                $('#semestral').show();
+                $('#mensual').hide();
+            }else{
+                $('#semestral').hide();
+                $('#mensual').show();
+                
+            }
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+{% block css %}
+    <!-- DataTables CSS -->
+    <link href="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.css')}}" rel="stylesheet">
+    <!-- DataTables Responsive CSS -->
+    <link href="{{asset('recursos/bower_components/datatables-responsive/css/dataTables.responsive.css')}}" rel="stylesheet">
+{% endblock %}
+{% block panel_title %}
+    <i class="fa fa-bar-chart-o fa-fw"></i> Productos 
+    <div class="pull-right">
+        <a href="{{ path('producto_new') }}">
+            <button class="btn btn-primary link-boton">
+                <i class="fa fa-plus-circle"></i>
+                Nuevo
+            </button>
+        </a>
+    </div>
+{% endblock %}
+{% block content %}
+    {% for flashMessage in app.session.flashbag.get('notice') %}
+        <div class="col-sm-12 alert alert-success alert-dismissable">
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+            <h4><strong>Carga Exitosa</strong></h4>
+            <p>{{ flashMessage }}</p>
+        </div>
+    {% endfor %}
+    {% for flashMessage in app.session.flashbag.get('error') %}
+        <div class="col-sm-12 alert alert-danger alert-dismissable">
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+            <h4><strong>Ha ocurrido un error!</strong></h4>
+            <p>{{ flashMessage }}</p>
+        </div>
+    {% endfor %}
+    <div class="module-shell module-producto-index">
+        <div class="dataTable_wrapper table-responsive col-lg-12">  
+            <table class="table table-striped table-bordered table-hover" id="data-table">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                            {% if is_granted('ROLE_ADMIN') %}
+                            <th>Emisor</th>
+                            {% endif %}
+                        <th>C&oacute;digo Principal</th>
+                        <th>C&oacute;digo Auxiliar</th>
+                        <th>Bien/Servicio</th>
+                        <th>Categoria</th>
+                        <th>SubCategoria</th>
+                        <th>Stock</th>
+                        <th>Precio Unitario</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entity in entities %}
+                        <tr>
+                            <td><a href="{{ path('producto_show', { 'id': entity.id }) }}">{{ entity.nombre }}</a></td>
+                                {% if is_granted('ROLE_ADMIN') %}
+                                <td>{{ emisor.razonSocial }}</td>
+                            {% endif %}
+                            <td>{{ entity.codigoPrincipal }}</td>
+                            <td>{{ entity.codigoAuxiliar }}</td>
+                            {% if  entity.bien == 1 %}
+                                <td>BIEN</td>
+                            {% else %}    
+                                <td>SERVICIO</td>
+                            {% endif %}
+                            
+                            <td>{% if entity.categoria is not null %}{{ entity.categoria.nombre }}{% else %}N/A{% endif %}</td>
+                            <td>{% if entity.subcategoria is not null %}{{ entity.subcategoria.nombre }}{% else %}N/A{% endif %}</td>
+                            <td>{{ entity.stock }}</td>
+                            <td>{{ entity.precioUnitario }}</td>
+                            <td>
+                                <a href="{{ path('producto_edit', { 'id': entity.id }) }}" title="Editar">
+                                    <button class="btn btn-primary link-boton">
+                                        <i class="fa fa-pencil-square-o"></i>
+                                    </button>
+                                </a>
+
+                                <button class="btn btn-danger link-boton accion" data-toggle="modal" data-target="#confirm-delete" type="button" accion = "{{entity.id}}">
+                                    <i class="glyphicon glyphicon-trash icon-white"></i>
+                                </button>
+                                {{ form(deleteForms[entity.id], { 'attr': {'id': entity.id } })}}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
+{% block javascript %}
+    <!-- DataTables JavaScript -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/dt-1.12.1/datatables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.12.1/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/2.2.3/css/buttons.dataTables.min.css" />
+    <script type="text/javascript" src="https://cdn.datatables.net/v/dt/dt-1.12.1/datatables.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/dataTables.buttons.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.html5.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.print.min.js"></script>
+    <script src="{{asset('recursos/bower_components/datatables/media/js/jquery.dataTables.min.js')}}"></script>
+    <script src="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.min.js')}}"></script>
+    <script src="{{asset('recursos/js/script.js')}}"></script>
+    <script>
+        var oTable = $("#cliente-table").dataTable({
+            dom: 'Bfrtip',
+            buttons: [
+                'copy', 'csv', 'excel', 'pdf', 'print'
+            ],
+        });
+    </script>
+{% endblock %}

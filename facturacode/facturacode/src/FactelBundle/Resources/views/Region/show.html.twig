@@ -1,0 +1,73 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+
+{% block content %}
+    <div class="card">
+        <div class="card-body d-flex justify-content-between">
+            <a href="{{ path('banco') }}" class="btn btn-secondary waves-effect waves-light">
+                <i class="fa fa-chevron-left"></i>
+                Regresar
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header text-center">
+            {% block panel_title %}
+                <b>Información del Banco</b>
+            {% endblock %}
+        </div>
+
+        <div class="card-body">
+            <table class="table">
+                <tbody>
+                    <tr>
+                        <th>Nombre Banco</th>
+                        <td>{{ entity.nombrebanco }}</td>
+                    </tr>
+                    <tr>
+                        <th>Nombre Titular</th>
+                        <td>{{ entity.nombretitular }}</td>
+                    </tr>
+                    <tr>
+                        <th>Numero Cuenta</th>
+                        <td>{{ entity.numerocuenta }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer" style="text-align: right;">
+            
+                <button type="button" class="btn btn-danger waves-effect waves-light mr-2" onclick="confirmarEliminar()">
+                    <i class="fa fa-trash"></i> Eliminar
+                </button>
+            
+                <a href="{{ path('banco_edit', { 'id': entity.id }) }}">
+                    <button class="btn btn-info waves-effect waves-light mr-2">
+                        <i class="fa fa-pencil-square-o"></i> Editar
+                    </button>
+                </a>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascript %}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
+    <script>
+        function confirmarEliminar() {
+            Swal.fire({
+                title: "¿Estás seguro?",
+                text: "Una vez eliminado, no podrás recuperar este banco.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#DD6B55",
+                confirmButtonText: "Sí, eliminarlo",
+                cancelButtonText: "Cancelar"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = "{{ path('banco_eliminar', {'id': entity.id}) }}";
+                }
+            });
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Ticket Factura_{{entity.secuencial}}</title>
+    </head>
+    <style>
+        table{
+        table-layout: fixed;
+        width: 300px;
+        
+    }
+    th, td {
+        
+        width: 100px;
+        word-wrap: break-word;
+    }
+    .str{
+        font-size:10px;
+    }
+    .derecha {
+        float: right;
+    }
+    .izquierda {
+        float: left;
+    }
+      /* Aplica un estilo específico para el segundo td (Descripción) */
+    td.descripcion {
+        padding-left: -30px; /* Reduce el padding a la izquierda */
+    }
+
+          /* Aplica un estilo específico para el segundo td (Descripción) */
+    th.descripcion {
+        padding-left: -30px; /* Reduce el padding a la izquierda */
+    }
+    </style>
+    <body style="font-size: 11px; text-align:center">
+            
+            <div>
+                <div ><strong>Raz&oacute;n Social:</strong> {{entity.emisor.razonSocial}}</div>
+                <div ><strong>Ruc:</strong> {{entity.emisor.ruc}}</div>
+                <div ><strong>Nombre Comercial:</strong> {%if entity.establecimiento.nombreComercial%}{{entity.establecimiento.nombreComercial}}{%else%}{{entity.emisor.nombreComercial}}{%endif%}</div>
+                <div ><strong>Contribuyente Especial:</strong> {{entity.emisor.contribuyenteEspecial}}</div>                
+                <div ><strong>Direcci&oacute;n Matriz:</strong> {{entity.emisor.direccionMatriz}}</div>
+                <div ><strong>Num Factura:</strong> {{entity.establecimiento.codigo}}-{{entity.PtoEmision.codigo}}-{{entity.secuencial}}</div>
+                <div ><strong>Fecha:</strong> {{ entity.FechaEmision|date('Y-m-d H:i:s') }}</div>
+           
+            </div>
+            <div >
+                <div ><strong>Cliente</strong></div>
+                <div>
+                    <strong>Nombre: </strong>{{entity.cliente.nombre}}
+                </div>
+                <div>
+                    <strong>Email: </strong>{{entity.cliente.correoElectronico}}
+                </div>
+                <div>
+                    <strong>Identificaci&oacute;n: </strong>{{entity.cliente.identificacion}}
+                </div>
+                <div>
+                    <strong>Direcci&oacute;n: </strong>{{entity.cliente.direccion}}
+                </div>
+                <div ><strong>Clave Acceso:</strong> {{entity.ClaveAcceso}}</div>
+            </div>
+--------------------------------------------------------------------------
+            <table>
+                <thead id="the">
+                    <tr>
+                        <th>Cant</th>
+                        <th  class="descripcion">Desc</th>
+                        <th>Precio</th>
+                        <th>Total</th>
+                        <!--<th>ICE</th>
+                        <th>IRBPNR</th>-->
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in entity.facturasHasProducto %}
+                        <tr>
+                            <td>{{item.cantidad|number_format(2, '.', ',')}}</td>
+                            <td  class="descripcion">{{item.nombre}}</td>
+                            <td>{{item.precioUnitario|number_format(4, '.', ',')}}</td>                            
+                            <td>{{item.valorTotal|number_format(2, '.', ',')}}</td>
+                            <!--{% set ice = "0.00" %}
+                            {% set irbpnr = "0.00" %}
+                            {% for impuesto in item.impuestos %}
+                                {% if impuesto.codigo == "3" %}
+                                    {% set ice = impuesto.valor %}
+                                {% endif %}
+
+                                {% if impuesto.codigo == "5" %}
+                                    {% set irbpnr = impuesto.valor %}
+                                {% endif %}
+                            {% endfor %}
+                            <td>{{ ice }}</td>
+                            <td>{{ irbpnr }}</td>-->
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+--------------------------------------------------------------------------
+  <div style="text-align: left; font-size: 10px">
+            <div>
+                <span class="izquierda str"><strong>SubTotal Sin Impuesto: </strong></span> <span class="derecha">{{ entity.totalSinImpuestos }}</span>
+            </div><br>
+            <div>
+                <span class="izquierda str"><strong>Sub Total 15%: </strong></span> <span class="derecha">{{ subtotals['15'] ?? 0 }}</span>
+            </div><br>
+            <div>
+                <span class="izquierda str"><strong>Sub Total 0%: </strong></span> <span class="derecha">{{ subtotals['0'] ?? 0 }}</span>
+            </div><br>
+            <div>
+                <span class="izquierda str"><strong>Sub Total 5%: </strong></span> <span class="derecha">{{ subtotals['5'] ?? 0 }}</span>
+            </div><br>
+            <div>
+                <span class="izquierda str"><strong>Sub Total No Objeto IVA: </strong></span> <span class="derecha">{{ entity.subtotalNoIVA }}</span>
+            </div><br>
+
+            <div>
+                <span class="izquierda str"> <strong>Sub Exento IVA: </strong></span> <span class="derecha">{{entity.subtotalExentoIVA}}</span>
+            </div><br>
+            <div>
+                <span class="izquierda str"><strong>Descuento </strong></span> <span class="derecha">{{entity.totalDescuento}}</span>
+            </div><br>
+            <div>
+                <span class="izquierda str"><strong>Valor ICE </strong></span> <span class="derecha">{{entity.valorICE}}</span>
+            </div><br>
+            <div>
+                <span class="izquierda str"><strong>Valor IRBPNR </strong></span> <span class="derecha">{{entity.valorIRBPNR}}</span>
+            </div><br>
+            <div>
+                <span class="izquierda str"><strong>IVA 5% </strong></span> <span class="derecha">{{ iva5 }}</span>
+            </div><br>
+            <div>
+                <span class="izquierda str"><strong>IVA 15% </strong></span> <span class="derecha">{{ iva15 }}</span>
+            </div><br>
+            <div>
+                <span class="izquierda str"><strong>Propina </strong></span> <span class="derecha">{{entity.propina}}</span>
+            </div><br>
+--------------------------------------------------------------------------------
+            <div>
+                <span class="izquierda str"><strong>Valor Total </strong></span> <span class="derecha">{{entity.valorTotal}}</span>
+            </div>
+        </div>
+    </body>
+</html>

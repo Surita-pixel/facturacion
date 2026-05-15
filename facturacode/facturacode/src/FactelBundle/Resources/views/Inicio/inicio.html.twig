@@ -1,0 +1,254 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+{% block content %}
+                            {% for flashMessage in app.session.flashbag.get('notice') %}
+<div class="col-sm-12 alert alert-danger alert-dismissable">
+    <button type="button" class="close" data-dismiss="alert">&times;</button>
+    <h4><strong>Ha ocurrido un error!</strong></h4>
+    <p>{{ flashMessage }}</p>
+</div>
+
+ {% endfor %}
+{% if is_granted('ROLE_EMISOR') %}
+<div class="dashboard-corporativo">
+    <div class="row">
+        <div class="col-lg-3 col-md-6">
+            <div class="panel panel-primary dashboard-kpi">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-xs-3">
+                            <i class="fa fa-keyboard-o fa-3x"></i>
+                        </div>
+                        <div class="col-xs-9 text-right">
+                            <div class="huge">{{registrados}}</div>
+                            <div>Comprobantes Registrados</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="panel panel-green dashboard-kpi">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-xs-3">
+                            <i class="fa fa-check-square-o fa-3x"></i>
+                        </div>
+                        <div class="col-xs-9 text-right">
+                            <div class="huge">{{autorizados}}</div>
+                            <div>Autorizados</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="panel panel-yellow dashboard-kpi">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-xs-3">
+                            <i class="fa fa-spinner fa-3x"></i>
+                        </div>
+                        <div class="col-xs-9 text-right">
+                            <div class="huge">{{procesandose}}</div>
+                            <div>Procesandose</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="panel panel-red dashboard-kpi">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-xs-3">
+                            <span class="glyphicon glyphicon-remove-circle fa-3x"></span>
+                        </div>
+                        <div class="col-xs-9 text-right">
+                            <div class="huge">{{noAutorizados}}</div>
+                            <div>No Autorizados</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row dashboard-resumen">
+        <div class="col-lg-3 col-md-6">
+            <div class="panel panel-default dashboard-mini-card">
+                <div class="panel-heading">
+                    <strong>Ventas Mes Actual</strong>
+                </div>
+                <div class="panel-body">
+                    <span class="dashboard-monto">$ {{ventasMesActual}}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="panel panel-default dashboard-mini-card">
+                <div class="panel-heading">
+                    <strong>Ventas {{currentYear}}</strong>
+                </div>
+                <div class="panel-body">
+                    <span class="dashboard-monto">$ {{ventasAnioActual}}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="panel panel-default dashboard-mini-card">
+                <div class="panel-heading">
+                    <strong>Ventas {{previousYear}}</strong>
+                </div>
+                <div class="panel-body">
+                    <span class="dashboard-monto">$ {{ventasAnioAnterior}}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="panel panel-default dashboard-mini-card">
+                <div class="panel-heading">
+                    <strong>Ticket Promedio</strong>
+                </div>
+                <div class="panel-body">
+                    <span class="dashboard-monto">$ {{ticketPromedio}}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="panel panel-default dashboard-chart-panel">
+                <div class="panel-heading"><strong>Ventas {{currentYear}} vs {{previousYear}}</strong></div>
+                <div class="panel-body">
+                    <canvas id="line-chart" height="120"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="panel panel-default dashboard-chart-panel">
+                <div class="panel-heading"><strong>Estados de Comprobantes</strong></div>
+                <div class="panel-body">
+                    <canvas id="estado-chart" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="panel panel-default dashboard-chart-panel">
+                <div class="panel-heading"><strong>Ventas por d&iacute;a (mes actual)</strong></div>
+                <div class="panel-body">
+                    <canvas id="bar-chart" height="120"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="panel panel-default dashboard-chart-panel">
+                <div class="panel-heading"><strong>Top 5 Clientes del Mes</strong></div>
+                <div class="panel-body">
+                    <canvas id="top-clientes-chart" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block javascript %}
+{% if is_granted('ROLE_EMISOR') %}
+<script src="{{asset('recursos/js/Chart.min.js')}}"></script>
+<script>
+    new Chart(document.getElementById("line-chart"), {
+        type: 'line',
+        data: {
+            labels: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"],
+            datasets: [{
+                    data: [{{ventaTotalActual}}],
+                    label: "{{currentYear}}",
+                    borderColor: "#2563eb",
+                    backgroundColor: "rgba(37,99,235,0.12)",
+                    borderWidth: 2,
+                    fill: true
+                }, {
+                    data: [{{ventaTotalAnnoAnterior}}],
+                    label: "{{previousYear}}",
+                    borderColor: "#14b8a6",
+                    backgroundColor: "rgba(20,184,166,0.10)",
+                    borderWidth: 2,
+                    fill: false
+                },
+            ]
+        },
+        options: {
+            title: {
+                display: true,
+                text: 'Comparativo anual de ventas'
+            }
+        }
+    });
+
+    new Chart(document.getElementById("bar-chart"), {
+        type: 'bar',
+        data: {
+            labels: ["1", "2", "3", "4", "5","6", "7", "8", "9", "10","11", "12", "13", "14", "15","16", "17", "18", "19", "20","21", "22", "23", "24", "25","26", "27", "28", "29", "30","31"],
+            datasets: [
+                {
+                    label: "Ventas del Dia",
+                    backgroundColor: "#60a5fa",
+                    borderColor: "#1d4ed8",
+                    borderWidth: 1,
+                    data: [{{ventaXDiaTotal}}]
+                }
+            ]
+        },
+        options: {
+            legend: {display: false},
+            title: {
+                display: true,
+                text: 'Ventas por dia mes actual'
+            }
+        }
+    });
+
+    new Chart(document.getElementById("estado-chart"), {
+        type: 'doughnut',
+        data: {
+            labels: ["Autorizados", "Proces&aacute;ndose", "No Autorizados", "Anuladas"],
+            datasets: [{
+                data: [{{autorizados}}, {{procesandose}}, {{noAutorizados}}, {{anuladas}}],
+                backgroundColor: ["#22c55e", "#f59e0b", "#ef4444", "#64748b"]
+            }]
+        },
+        options: {
+            legend: { position: "bottom" }
+        }
+    });
+
+    var topClientesLabels = {{ topClientesNombres|raw }};
+    var topClientesData = {{ topClientesTotales|raw }};
+    new Chart(document.getElementById("top-clientes-chart"), {
+        type: 'horizontalBar',
+        data: {
+            labels: topClientesLabels,
+            datasets: [{
+                label: "Ventas USD",
+                data: topClientesData,
+                backgroundColor: "#38bdf8"
+            }]
+        },
+        options: {
+            legend: { display: false },
+            scales: {
+                xAxes: [{
+                    ticks: { beginAtZero: true }
+                }]
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

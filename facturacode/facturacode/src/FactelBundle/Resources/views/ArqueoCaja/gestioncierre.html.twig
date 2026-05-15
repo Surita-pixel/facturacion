@@ -1,0 +1,146 @@
+
+{% extends "FactelBundle::Layout.html.twig" %}
+{% block css %}
+    <style>
+    </style>
+    
+{% endblock %}
+{% block panel_title %}
+
+    <i class="fa fa-bar-chart-o fa-fw"></i>Cierre de Caja</strong>
+    {#<div class="pull-right">
+        <div class="btn-group">
+            <button class="btn btn-info btn-xs dropdown-toggle" id="botonguardarFactura"
+                    type="button" data-toggle="dropdown">
+                <i class="fa fa-list"></i>
+                Acciones <span class="caret"></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-right" role="menu">
+                <li><a href="" onclick="document.getElementById('submit').click();
+                        return false;"><i class="fa fa-floppy-o"></i> Guardar</a></li>
+                <li><a href="{{ path('factura') }}"><i class="fa fa-undo"></i> Cancelar</a></li>
+            </ul>
+        </div>
+
+    </div>#}
+{% endblock %}
+{% block content %}
+    {#<form method="POST" action="{{path('cierre_arqueo_caja')}}" id="formFactura">#}
+    <form id="formCierrearqueo">
+        <div class="col-sm-12 alert alert-success alert-dismissable" id="mensajeexitoso" style="display:none;">
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+            <h4><strong>El ARQUEO DE LA CAJA FUE CERRADO EXITOSAMENTE!</strong></h4>
+        </div>
+        <div class="container-fluid">
+            <fieldset class="border  col-sm-12 ">
+                <legend class="border">Gesti&oacute;n de Cierre</legend>
+                <div class="control-group">
+
+                    <div class="col-sm-3 col-lg-3">
+                        <label class="control-label">Caja N°: *</label>
+                        <input type="text" id="nombre"  class="form-control" name="nombre" value="{{caja.numero}}: {{caja.nombre}}" readonly> 
+                        <input type="hidden" id="idcaja"  class="form-control" name="idcaja" value="{{caja.id}}" readonly>
+                        <input type="hidden" id="idarqueo"  class="form-control" name="idarqueo" value="{{arqueo.id}}" readonly>
+                    </div>
+                    <div class="col-sm-3 col-lg-3">
+                        <label class="control-label">Monto Inicial: *</label>
+                        <input type="text" id="montoinicial"  class="form-control" name="montoinicial" value="{{arqueo.montoinicial}}" readonly> 
+                    </div>
+                    <div class="col-sm-3 col-lg-3">
+                        <label class="control-label">Ingresos: *</label>
+                        <input type="text" id="ingresos"  class="form-control" name="ingresos" value="{{ingresos}}" readonly> 
+                    </div>
+                    <div class="col-sm-3 col-lg-3">
+                        <label class="control-label">Egresos: *</label>
+                        <input type="text" id="egresos"  class="form-control" name="egresos" value="{{egresos}}" readonly> 
+                    </div>
+                </div>
+                <div class="control-group">
+                    <div class="col-sm-3 col-lg-3">
+                        <label class="control-label">Estimado en caja: *</label>
+                        <input type="text" id="estimadocaja"  class="form-control" name="estimadocaja" value="{{arqueo.montoinicial + ingresos - egresos}}" readonly>
+                    </div>
+                    <div class="col-sm-3 col-lg-3">
+                        <label class="control-label">Efectivo Disponible:*</label>
+                        <input type="text" id="efectivodisponible"  class="form-control" name="efectivodisponible" placeholder="Ingrese Dinero en Efectivo" oninput="CalcularDiferencia()"> 
+                    </div>
+                    <div class="col-sm-3 col-lg-3">
+                        <label class="control-label">Diferencia: *</label>
+                        <input type="text" id="diferencia"  class="form-control" name="diferencia" value="0.00" readonly> 
+                    </div>
+                    <div class="col-sm-3 col-lg-3">
+                        <label class="control-label">Comentario: *</label>
+                        <textarea id="comentario" class="form-control" name="comentario" rows="2" cols="50" placeholder="Ingrese comentario de cierre"></textarea>
+                    </div>
+                </div>
+            </fieldset>
+            <div class="control-group">
+                <div class="row buttons">
+                    <div class="col-md-12">
+                        <a href="{{ path('arqueocaja') }}">
+                            <button type="button" class="btn btn-danger" >
+                                <i class="fa fa-trash"></i> Cancelar/Volver
+                            </button>
+                        </a>
+                        <button type="button" class="btn btn-success" id="submitButton" >
+                            <i class="fa fa-pencil-square-o"></i> Cerrar Caja
+                        </button>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+    
+
+{% endblock %}
+
+{% block javascript %}
+    <script src="{{asset('recursos/bower_components/datatables/media/js/jquery.dataTables.js')}}"></script>
+    <script src="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.min.js')}}"></script>
+    <script src="{{asset('recursos/js/script.js')}}"></script>
+
+    <script>
+        $(document).ready(function() {
+            $('#submitButton').click(function(event) {
+                event.preventDefault(); // Evita que el formulario se envíe de la manera tradicional
+
+                var formData = $('#formCierrearqueo').serialize(); // Serializa los datos del formulario
+
+                $.ajax({
+                    url: '{{ path('cierre_arqueo_caja') }}', // La URL a la que se enviará la solicitud
+                    type: 'POST', // Método de la solicitud
+                    data: formData, // Datos del formulario
+                    success: function(response) {
+                        document.getElementById('submitButton').disabled = true;
+                        // Muestra el mensaje de éxito
+                        $('#mensajeexitoso').show();
+                        // Opcional: Puedes realizar otras acciones basadas en la respuesta
+                    },
+                    error: function(xhr, status, error) {
+                        // Manejo de errores
+                        console.log('Error:', error);
+                        // Opcional: Muestra un mensaje de error o realiza otras acciones
+                    }
+                });
+            });
+        });
+        function CalcularDiferencia() {
+            var montoinicial = parseFloat(document.getElementById("montoinicial").value);
+            var disponible = parseFloat(document.getElementById("efectivodisponible").value);
+            var estimadocaja = parseFloat(document.getElementById("estimadocaja").value);
+            if(isNaN(disponible)){
+                disponible = 0;
+            }
+            // Calcula la diferencia
+            //var resultado = disponible - montoinicial;
+            var resultado = estimadocaja - disponible;
+
+            // Si el resultado es negativo, se convierte a positivo
+            resultado = Math.abs(resultado);
+
+            $('#diferencia').val(resultado.toFixed(2));
+            // Aquí puedes agregar la lógica que deseas que se ejecute mientras el usuario digita
+        }
+    </script>
+{% endblock %}

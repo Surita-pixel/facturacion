@@ -1,0 +1,37 @@
+
+{% for entityChild in oCatRepo.getCodeChild(entity.codigoCuentaContable) %}
+
+
+  {% if entity.idTipoCuenta == opcion.id %}
+
+        <tr data-node-id="{{ entityChild.codigoCuentaContable }}" data-node-pid="{{ entity.codigoCuentaContable }}">
+          <td><a href="#">{{ entityChild.codigoCuentaContable }}</a></td>
+          <td><a href="#">{{ entityChild.nombreCuentaContable }}</a></td>
+          <td><a href="#">{{ entityChild.nivel }}</a></td>
+          <td><a href="#">{{ entityChild.estado == 1?'Activo':'Inactivo' }}</a></td>
+          <td><a href="#">{{ entityChild.esAuxiliar == 1?'Si':'No' }}</a></td>
+          <td><a href="#">{{ entityChild.isBanco == 1?'Si':'No' }}</a></td>
+          <td><a href="#">{{ entityChild.isInventario == 1?'Si':'No' }}</a></td>
+          <td><a href="#">{{ entityChild.isCaja == 1?'Si':'No' }}</a></td>
+          <td><a href="#">{{ entityChild.isServicio == 1?'Si':'No' }}</a></td>
+          <td><a href="#">{{ entityChild.isGasto == 1?'Si':'No' }}</a></td>
+          <td>
+                  <a href="{{ path('plan_cuenta_edit', { 'id': entityChild.id }) }}" title="Editar">
+                      <button class="btn btn-primary link-boton panel-plomo-back">
+                          <i class="fa fa-pencil-square-o"></i>
+                      </button>
+                  </a>
+
+                  <button class="btn btn-danger link-boton accion" data-toggle="modal" data-target="#confirm-delete" type="button" accion="{{entityChild.id}}">
+                      <i class="fa fa-trash"></i>
+                  </button>
+
+                  {{ form(deleteForms[entityChild.id], { 'attr': {'id': entityChild.id } })}}
+          </td>
+        </tr>
+
+      {% include '@Factel/partials/tabla_plan.html.twig' with {'opcion':opcion,'entity': entityChild,'oCatRepo': oCatRepo,'deleteForms': deleteForms} %}
+
+  {% endif %}
+
+{% endfor %}

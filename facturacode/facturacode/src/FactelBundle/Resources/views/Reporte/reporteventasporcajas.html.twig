@@ -1,0 +1,275 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+{% block css %}
+    <!-- DataTables CSS -->
+    <link href="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.css')}}" rel="stylesheet">
+    <!-- DataTables Responsive CSS -->
+    <link href="{{asset('recursos/bower_components/datatables-responsive/css/dataTables.responsive.css')}}" rel="stylesheet">
+    
+</style>
+{% endblock %}
+{% block panel_title %}
+    <i class="fa fa-bar-chart-o fa-fw"></i> Ventas por Cajas
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-xs-12">
+            <div class="control-group">
+                {#<form action="{{path('comprobante_excel')}}" name = "reporte" id = "reporte" method="GET">#}
+                    <div class="form-group col-sm-3">
+                        <label for="fechaInicial">Fecha Inicio Busqueda</label>
+                        <input class="form-control input-sm" type="text" id="fechaInicial" size="8" name="fechaInicial" autocomplete="off"/>
+                    </div>
+                    <div class="form-group col-sm-3">
+                        <label for="fechaFinal">Fecha Final Busqueda</label>
+                        <input class="form-control input-sm" type="text" id="fechaFinal" size="8" name="fechaFinal" autocomplete="off"/>
+                    </div>
+                    <div class="form-group col-sm-3">
+                        <label for="cajas">Cajas</label>
+                        <select class="form-control input-sm" id="cajas" name="cajas">
+                            <option value="" selected>Seleccione una Caja</option>
+                        </select><br>
+                    </div>
+                    <div class="form-group col-sm-3" style="margin-top:20px">
+                        <button class="btn btn-primary btn-sm" onclick="Botonconsulta()" title="Filtrar"><i class="fa fa-search" > </i> FILTRAR</button>
+                        <button class="btn btn-danger btn-sm" onclick="Botoneliminarconsulta()" title="Eliminar Filtro"><i class="fa fa-filter" > </i> X </button>
+                    </div>
+                    <input type="hidden" name="filtro" id="filtro">
+                    <!--<div class="col-sm-3 col-sm-offset-4">
+                        <a class="btn btn-success btn-xs" onclick="enviarFormulario()" type="button" id="enviar">
+                            <i class="fa fa-file-excel-o">  Descargar Excel</i>
+                        </a>
+                    </div>-->
+                {#</form>#}
+            </div>
+        </div>
+    </div>
+    <br/>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="dataTable_wrapper table-responsive col-lg-12">  
+                <table class="table table-striped table-bordered table-hover" id="factura-table">
+                    <thead>
+                        <tr>
+                            <th>Nº</th>
+                            <th>N° Factura</th>
+                            <th>Clientes</th>
+                            <th>Fecha Venta</th>
+                            <th>Dcto</th>
+                            <th>Subtotal</th>
+                            <th>total Iva</th>
+                            <th>Total</th>
+                            <th>Imprimir</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="4">Total General:</th>
+                            <th id="totaldescuento" colspan="1"></th>
+                            <th id="totalsubtotal" colspan="1"></th>
+                            <th id="totaliva" colspan="1"></th> <!-- Total monto al pie de la tabla -->
+                            <th id="totalvalortotal" colspan="1"></th>
+                            <th colspan="1"></th>
+                        </tr>
+                        {#<tr>
+                            <th colspan="3">Total Egresos:</th>
+                            <th id="totalEgreso" colspan="3"></th> <!-- Total monto al pie de la tabla -->
+                        </tr>#}
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block javascript %}
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/dt-1.12.1/datatables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.12.1/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/2.2.3/css/buttons.dataTables.min.css" />
+    <script type="text/javascript" src="https://cdn.datatables.net/v/dt/dt-1.12.1/datatables.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/dataTables.buttons.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.html5.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.print.min.js"></script>
+
+    <script src="{{asset('recursos/bower_components/datatables/media/js/jquery.dataTables.min.js')}}"></script>
+    <script src="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.min.js')}}"></script>
+    <script src="{{asset('recursos/js/script.js')}}"></script>
+    <script>
+        $.ajax({
+            url: "{{ path('obtenercajasreportemovimiento') }}",
+            context: document.body,
+            method:'POST',
+        }).done(function(response) {
+            $( "#cajas" ).empty();
+                
+            if (response.length === 0) {
+                $( "#cajas" ).empty();
+                $( "#cajas" ).append(`<option selected>Sin datos</option>`); 
+            }else{
+                arr = jQuery.map( response, function( n, i ) {
+                        
+                    if(i != null){
+                        $( "#cajas" ).append(`<option value="`+n[0]+`" selected>`+n[1]+`</option>`);
+                    }
+                });
+                $( "#cajas" ).append(`<option selected value="">Seleccione una opcion</option>`); 
+                
+            }
+        });
+        
+                            function enviarFormulario() {
+                                var fechaInicial = $("#fechaInicial").val();
+                                var fechaFinal = $("#fechaFinal").val();
+                                var filtro = $('#factura-table_filter input').val();
+                                var cadena = "";
+                                if (fechaInicial != "" && fechaFinal != "") {
+                                    cadena = fechaInicial + "&" + fechaFinal + "&";
+                                }
+
+                                cadena = cadena + filtro;
+
+                                console.log("cadena" + cadena)
+                                $("#filtro").val(cadena);
+                                document.reporte.submit();
+                            }
+                            var oTable = $("#factura-table").DataTable({
+                                dom: 'Blfrtip',
+                                buttons: [
+                                    'copy', 'csv', 'excel', 'pdf', 'print'
+                                ],
+                                /*columnDefs: [
+                                    {
+                                        targets: 9,
+                                        render: function (data, type, row) {
+                                            return '<a href="/comprobantes/ticket/'+row[8]+'" title="Imprimir ticket"><i class="glyphicon glyphicon-print" ></i></a>';
+                                        }
+                                    }
+                                ],*/
+                                responsive: true,
+                                autoWidth: false,
+                                ajax: {
+                                    url: "{{ path('reporteventasporcajasajax') }}",
+                                    type: "GET",
+                                    dataSrc: function(json) {
+                                        return json.data;
+                                    }
+                                },
+                                processing: true,
+                                serverSide: true,
+                                bSort: false,
+                                lengthMenu: [[20, 30, 50, -1], [20, 30, 50, "Todos"]],
+                                language: {
+                                    processing: "Procesando...",
+                                    lengthMenu: "Mostrar _MENU_",
+                                    zeroRecords: "No se encontraron resultados",
+                                    emptyTable: "Ningún dato disponible en esta tabla",
+                                    info: "Mostrando del _START_ al _END_ de _TOTAL_ registros",
+                                    infoEmpty: "Mostrando del 0 al 0 de un total de 0 registros",
+                                    infoFiltered: "(filtrado de un total de _MAX_ registros)",
+                                    search: "Buscar:",
+                                    loadingRecords: "Cargando...",
+                                    paginate: {
+                                        first: "Primero",
+                                        last: "Último",
+                                        next: "Siguiente",
+                                        previous: "Anterior"
+                                    },
+                                    aria: {
+                                        sortAscending: ": Activar para ordenar la columna de manera ascendente",
+                                        sortDescending: ": Activar para ordenar la columna de manera descendente"
+                                    }
+                                },
+                                footerCallback: function(row, data, start, end, display) {
+                                    var api = this.api();
+                                    // Inicializar los totales
+                                    var totaldescuento = 0;
+                                    var totalsubtotal = 0;
+                                    var totaliva = 0;
+                                    var totalvalortotal = 0;
+
+                                    // Obtener los datos de la columna "Monto" (suponiendo que es la columna 6)
+                                    api.rows().every(function() {
+                                        var data = this.data();
+                                        totaldescuento += parseFloat(data[4]);
+                                        totalsubtotal += parseFloat(data[5]);
+                                        totaliva += parseFloat(data[6]);
+                                        totalvalortotal += parseFloat(data[7]);
+                                    });
+
+                                    // Mostrar los totales en el pie de la tabla
+                                    $('#totaldescuento').html('$' + totaldescuento.toFixed(2));
+                                    $('#totalsubtotal').html('$' + totalsubtotal.toFixed(2));
+                                    $('#totaliva').html('$' + totaliva.toFixed(2));
+                                    $('#totalvalortotal').html('$' + totalvalortotal.toFixed(2));
+                                }
+                            });
+
+                            $('#factura-table_filter input').unbind();
+                            $('#factura-table_filter input').bind('keyup', function (e) {
+                                if (e.keyCode == 13) {
+                                    var fechaInicial = $("#fechaInicial").val();
+                                    var fechaFinal = $("#fechaFinal").val();
+                                    var cajas = $("#cajas").val();
+
+                                    var cadena = "";
+                                    if (fechaInicial != "" && fechaFinal != "" && cajas != "") {
+                                        cadena = fechaInicial + "&" + fechaFinal + "&" + cajas + "&";
+                                    }
+
+                                      console.log("cadena" + cadena)
+
+                                    oTable.fnFilter(cadena + $(this).val());
+                                }
+                            });
+                            oTable.on('search.dt', function () {
+                                var datos = $('#factura-table_filter input').val().split("&");
+                                if (datos.length == 3) {
+                                    $('#factura-table_filter input').val(datos[2]);
+                                }
+                            });
+
+                            function Botonconsulta(){
+                                var fechaInicial = $("#fechaInicial").val();
+                                var fechaFinal = $("#fechaFinal").val();
+                                var cajas = $("#cajas").val();
+                                var cadena = "";
+                                // Verificar si se proporcionan ambas fechas
+                                if (fechaInicial !== "" && fechaFinal !== "" && cajas != "" ) {
+                                    // Construir la cadena de filtro con las fechas
+                                    cadena = fechaInicial + "&" + fechaFinal + "&" + cajas + "&";
+                                }
+
+                                // Aplicar el filtro a la tabla DataTables
+                                //oTable.fnFilter(cadena + $('#factura-table_filter input').val());
+                                oTable.search(cadena + $('#factura-table_filter input').val()).draw();
+
+                                $('#factura-table_filter input').val('')
+                                // Actualizar la vista de la tabla
+                                //oTable.fnDraw();
+                            }
+
+                            function Botoneliminarconsulta(){
+                                $('#factura-table_filter input').val('')
+                                //alert('entra')
+                                $("#fechaFinal").val('');
+                                $("#fechaInicial").val('');
+                                $("#cajas").val('');
+                                var fechaInicial = '';
+                                var fechaFinal = '';
+                                var cajas = '';
+                                
+                                
+                                var cadena = "";
+                                if (fechaInicial !== "" && fechaFinal !== "" && cajas !== "") {
+                                    cadena = fechaInicial + "&" + fechaFinal + "&" + cajas + "&";
+                                }
+                                oTable.search(cadena + $('#factura-table_filter input').val()).draw();
+                            }
+    
+    </script>
+{% endblock %}

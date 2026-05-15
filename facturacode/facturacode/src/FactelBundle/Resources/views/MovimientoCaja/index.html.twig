@@ -1,0 +1,278 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+{% block css %}
+    <!-- DataTables CSS -->
+    <link href="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.css')}}" rel="stylesheet">
+    <!-- DataTables Responsive CSS -->
+    <link href="{{asset('recursos/bower_components/datatables-responsive/css/dataTables.responsive.css')}}" rel="stylesheet">
+{% endblock %}
+{% block panel_title %}
+    <i class="fa fa-bar-chart-o fa-fw"></i> Control de Mov. Caja
+    <div class="pull-right">
+        <a href="{{ path('movimientocaja_new') }}">
+            <button class="btn btn-primary link-boton rigth">
+                <i class="fa fa-plus-circle"></i>
+                Nuevo
+            </button>
+        </a>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <!-- Modal -->
+    <div class="modal fade" id="eliminarmovimiento" role="dialog">
+        <div class="modal-dialog">
+            <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">Eliminar Mov. de Caja</h4>
+                </div>
+                <div class="modal-body">
+                    <form method="POST" action="{{path('movimientocaja_eliminar')}}">
+                        <input id="idmovimientocaja" type="text" class="hidden" name="idmovimientocaja">
+                        <input type="submit" id="eliminarmovimientocaja" class="hidden">
+                    </form>
+                    <p>ESTA SEGURO DE ELIMINAR EL MOVIMIENTO DE CAJA: <span id="nombrecajaeliminar"></span>?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-danger" onclick="document.getElementById('eliminarmovimientocaja').click();">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="showmovimiento" role="dialog">
+        <div class="modal-dialog">
+            <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">Datos de Mov. de Caja</h4>
+                </div>
+                <div class="modal-body">
+                    <div style="display: flex; justify-content: center; align-items: center; width: 100%;">
+                        <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px;">
+                            <div style="display: flex;">
+                                <strong>Tipo de Movimiento:</strong><span id="tipomovimiento"></span>
+                            </div>
+                            <div style="display: flex;">
+                                <strong>Monto de Movimiento:</strong><span id="montomovimiento"></span>
+                            </div>
+                            <div style="display: flex;">
+                                <strong>Medio de Pago:</strong><span id="mediopago"></span>
+                            </div>
+                            <div style="display: flex;">
+                                <strong>Nombre de Caja:</strong><span id="nombrecaja"></span>
+                            </div>
+                            <div style="display: flex;">
+                                <strong>Descripcion del Movimiento:</strong><span id="descripcionmovimiento"></span>
+                            </div>
+                            <div style="display: flex;">
+                                <strong>Persona de Contacto:</strong><span id="personacontacto"></span>
+                            </div>
+                            <div style="display: flex;">
+                                <strong>Persona de Registro:</strong><span id="personaregistro"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-check"></i> Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% for flashMessage in app.session.flashbag.get('notice') %}
+        <div class="col-sm-12 alert alert-success alert-dismissable">
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+            <h4><strong>ADVERTENCIA</strong></h4>
+            <p>{{ flashMessage }}</p>
+        </div>
+    {% endfor %}
+    {% for flashMessage in app.session.flashbag.get('success') %}
+        <div class="col-sm-12 alert alert-success alert-dismissable">
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+            <h4><strong>Proceso Exitoso</strong></h4>
+            <p>{{ flashMessage }}</p>
+        </div>
+    {% endfor %}
+    <div class="row">
+        <div class="col-xs-12">
+            <div class="control-group">
+                    <div class="form-group col-sm-4">
+                        <label for="fechaInicial">Desde</label>
+                        <input class="form-control input-sm" type="text" id="fechaInicial" size="8" name="fechaInicial" autocomplete="off"/>
+                    </div>
+                    <div class="form-group col-sm-4">
+                        <label for="fechaFinal">Hasta</label>
+                        <input class="form-control input-sm" type="text" id="fechaFinal" size="8" name="fechaFinal" autocomplete="off"/>
+                    </div>
+                    <div class="form-group col-sm-4" style="margin-top:20px">
+                        <button class="btn btn-primary" onclick="Botonconsulta()" title="Filtrar"><i class="fa fa-search" > </i>Consultar</button>
+                        <button class="btn btn-danger" onclick="Botoneliminarconsulta()" title="Eliminar Filtro"><i class="fa fa-filter" > </i> X </button>
+                    </div>
+                    <input type="hidden" name="filtro" id="filtro">
+            </div>
+        </div>
+    </div>
+    <div class="dataTable_wrapper table-responsive col-lg-12">  
+        <table class="table table-striped table-bordered table-hover" id="movimientocajas-table">
+            <thead>
+                <tr>
+                    <th style="width: 10%" >Nº</th>
+                    <th style="width: 10%" >id</th>
+                    <th>descripcion</th>
+                    <th>Tipo</th>
+                    <th>Monto</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
+{% block javascript %}
+    <!-- DataTables JavaScript -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/dt-1.12.1/datatables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.12.1/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/2.2.3/css/buttons.dataTables.min.css" />
+    <script type="text/javascript" src="https://cdn.datatables.net/v/dt/dt-1.12.1/datatables.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/dataTables.buttons.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.html5.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.print.min.js"></script>
+
+
+    <script src="{{asset('recursos/bower_components/datatables/media/js/jquery.dataTables.min.js')}}"></script>
+    <script src="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.min.js')}}"></script>
+    <script src="{{asset('recursos/js/script.js')}}"></script>
+    <script>
+        function Showmovimiento(tipomovimiento,montomovimiento,mediopago,nombrecaja,descripcionmovimiento,personacontacto,personaregistro){
+            
+            $('#tipomovimiento').text(tipomovimiento)
+            $('#montomovimiento').text(montomovimiento)
+            $('#mediopago').text(mediopago)
+            $('#nombrecaja').text(nombrecaja)
+            $('#descripcionmovimiento').text(descripcionmovimiento)
+            $('#personacontacto').text(personacontacto)
+            $('#personaregistro').text(personaregistro)
+            $('#showmovimiento').modal('show');
+        }
+        function eliminarmovimiento(id,nombre){
+            
+            $('#nombrecajaeliminar').text(nombre)
+            $('#idmovimientocaja').val(id)
+        }
+        var oTable = $("#movimientocajas-table").DataTable({
+            dom: 'Bfrtip',
+            buttons: [
+                'copy', 'csv', 'excel', 'pdf', 'print'
+            ],
+            columnDefs: [
+                {
+                    targets: 1,
+                    render: function (data, type, row) {
+                        //return "<a href='" + row[0] + "'>" + row[1] + "</a>";
+                        return row[2];
+                    }
+                },
+                {
+                    targets: 6,
+                    render: function (data, type, row) {
+                        
+                        //mas = "<a href='" + row[0] + "/editar' title='Editar'><button class='btn btn-primary btn-sm'><i class='fa fa-pencil-square-o '></i></button></a>";
+                        //mas = "<a href='" + row[1] + "' ><button class='btn btn-success btn-sm' title='Ver Movimiento'><i class='fa fa-search-plus '></i></button></a>";
+                        mas = '<button type="button" title="Ver Movimiento" class="btn btn-success btn-sm"  onclick="Showmovimiento(`'+row[3]+'`,`'+row[4]+'`,`'+row[6]+'`,`'+row[7]+'`,`'+row[2]+'`,`'+row[8]+'`,`'+row[9]+'`)" ><i class="fa fa-search-plus"></i></button>';
+                        editar = "<a href='" + row[1] + "/editar' ><button class='btn btn-primary btn-sm' title='Editar Movimiento'><i class='fa fa fa-pencil'></i></button></a>";
+                        eliminar = '<button type="button" class="btn btn-danger btn-sm" data-toggle="modal" data-target="#eliminarmovimiento" onclick="eliminarmovimiento('+row[1]+',`'+row[2]+'`)" title="Eliminar Movimiento"><i class="fa fa-trash"></i></button>';
+                        return mas + editar + eliminar;
+                    }
+                }
+            ],
+            aoColumns: [null,{"bVisible": false}, null,null, null, null],
+            responsive: true,
+            bAutoWidth: false,
+            //sAjaxSource: "{{ path('all_movimientocajas')}}",
+            ajax: {
+                url: "{{ path('all_movimientocajas') }}",
+                type: "GET",
+                dataSrc: function(json) {
+                    return json.data;
+                }
+            },
+            bProcessing: true,
+            bServerSide: true,
+            bSort: false,
+            aLengthMenu: [[5, 10, 15], [5, 10, 15]],
+            language: {
+                sProcessing: "Procesando...",
+                sLengthMenu: "Mostrar _MENU_",
+                sZeroRecords: "No se encontraron resultados",
+                sEmptyTable: "Ningún dato disponible en esta tabla",
+                sInfo: "Mostrando del _START_ al _END_ de _TOTAL_ registros",
+                sInfoEmpty: "Mostrando del 0 al 0 de un total de 0 registros",
+                sInfoFiltered: "(filtrado de un total de _MAX_ registros)",
+                sInfoPostFix: "",
+                sSearch: "Buscar:",
+                sUrl: "",
+                sInfoThousands: ",",
+                sLoadingRecords: "Cargando...",
+                oPaginate: {
+                    sFirst: "Primero",
+                    sLast: "Último",
+                    sNext: "Siguiente",
+                    sPrevious: "Anterior"
+                },
+                oAria: {
+                    sSortAscending: ": Activar para ordenar la columna de manera ascendente",
+                    sSortDescending: ": Activar para ordenar la columna de manera descendente"
+                },
+            },
+        });
+        $('#movimientocajas-table_filter input').unbind();
+        $('#movimientocajas-table_filter input').bind('keyup', function (e) {
+            if (e.keyCode == 13) {
+                oTable.fnFilter($(this).val());
+            }
+        });
+
+        function Botonconsulta(){
+            var fechaInicial = $("#fechaInicial").val();
+            var fechaFinal = $("#fechaFinal").val();
+                                
+            //clave = buscarIdPorNombre(objetoclientes, cliente);
+                                
+            var cadena = "";
+            // Verificar si se proporcionan ambas fechas
+            if (fechaInicial !== "" && fechaFinal !== "") {
+                // Construir la cadena de filtro con las fechas
+                cadena = fechaInicial + "&" + fechaFinal + "&";
+            }
+            oTable.search(cadena + $('#movimientocajas-table_filter input').val()).draw();
+
+            $('#movimientocajas-table_filter input').val('')
+        }
+
+        function Botoneliminarconsulta(){
+            $('#movimientocajas-table_filter input').val('')
+            $("#fechaFinal").val('');
+            $("#fechaInicial").val('');
+            var fechaInicial = '';
+            var fechaFinal = '';
+                                
+            var cadena = "";
+            if (fechaInicial !== "" && fechaFinal !== "" ) {
+                cadena = fechaInicial + "&" + fechaFinal + "&";
+            }
+            oTable.search(cadena + $('#movimientocajas-table_filter input').val()).draw();
+        }
+    </script>
+
+{% endblock %}

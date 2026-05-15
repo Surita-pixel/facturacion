@@ -1,0 +1,825 @@
+<!-- ========== App Menu ========== -->
+<div
+	class="app-menu navbar-menu">
+	<!-- LOGO -->
+	<div class="navbar-brand-box">
+		<!-- Dark Logo-->
+		{# <a href="{{ path("home") }}" class="logo logo-dark">
+					<span class="logo-sm">
+						<img src="/images/logo-sm.png" alt="" height="22">
+					</span>
+					<span class="logo-lg">
+						<img src="/images/logo-dark.png" alt="" height="17">
+					</span>
+				</a>
+				<!-- Light Logo-->
+				<a href="{{ path("home") }}" class="logo logo-light">
+					<span class="logo-sm">
+						<img src="/images/logo-sm.png" alt="" height="22">
+					</span>
+					<span class="logo-lg">
+						<img src="/images/logo-light.png" alt="" height="17">
+					</span>
+				</a> #}
+			<button type="button" class="btn btn-sm p-0 fs-20 header-item float-end btn-vertical-sm-hover" id="vertical-hover"> <i class="ri-record-circle-line"></i>
+		</button>
+	</div>
+
+	<div id="scrollbar">
+		<div class="container-fluid">
+
+			<div id="two-column-menu"></div>
+
+			<ul class="navbar-nav" id="navbar-nav">
+				<li class="menu-title">
+					<span data-key="t-menu">Menu</span>
+				</li>
+				{% if is_granted('ROLE_EMISOR') %}
+					<li class="nav-item">
+						<a class="nav-link menu-link" href="{{ path("home") }}">
+							<i class="fa fa-dashboard"></i>
+							<span>Inicio</span>
+						</a>
+					</li>
+				{% endif %}
+
+				{% if is_granted('ROLE_EMISOR') %}
+					<li class="nav-item">
+						<a class="nav-link menu-link" href="#sidebarClientes" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarClientes">
+							<i class="fa fa-user"></i>
+							<span>Personas</span>
+						</a>
+						<div class="collapse menu-dropdown" id="sidebarClientes">
+							<ul class="nav nav-sm flex-column">
+								{% if app.user.rol.clientes == 1 %}
+									{% if app.user.clientes == 1 %}
+										<li class="nav-item">
+											<a href="{{path("cliente")}}" class="nav-link">Clientes</a>
+										</li>
+									{% endif %}
+								{% endif %}
+								{% if app.user.rol.cargarclientes == 1 %}
+									{% if app.user.cargarclientes == 1 %}
+										<li class="nav-item">
+											<a href="{{path("cliente_load")}}" class="nav-link">Importar Clientes</a>
+										</li>
+									{% endif %}
+								{% endif %}
+							
+								{% if app.user.rol.proveedores == 1 %}
+									{% if app.user.proveedores == 1 %}
+										<li class="nav-item">
+											<a href="{{path("proveedores")}}" class="nav-link">Proveedores</a>
+										</li>
+									{% endif %}
+								{% endif %}
+								{% if app.user.rol.transportadores == 1 %}
+									{% if app.user.transportadores == 1 %}
+										<li class="nav-item">
+											<a href="{{path("transportador")}}" class="nav-link">Transportistas</a>
+										</li>
+									{% endif %}
+								{% endif %}
+							</ul>
+						</div>
+					</li>
+
+					<li class="nav-item">
+					
+						<a class="nav-link menu-link" href="#sidebarProductos" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarProductos">
+							<i class="fa fa-shopping-cart"></i>
+							<span>Productos y Servicios</span>
+						</a>
+						<div class="collapse menu-dropdown" id="sidebarProductos">
+							<ul class="nav nav-sm flex-column">
+								{% if app.user.rol.categoria == 1 %}
+									{% if app.user.categoria == 1 %}
+										<li class="nav-item">
+											<a href="{{path("categoria")}}" class="nav-link">Categorías</a>
+										</li>
+									{% endif %}
+								{% endif %}
+								{% if app.user.rol.subcategoria == 1 %}
+									{% if app.user.subcategoria == 1 %}
+										<li class="nav-item">
+											<a href="{{path("subcategoria")}}" class="nav-link">Subcategorías</a>
+										</li>
+									{% endif %}
+								{% endif %}
+								{% if app.user.rol.productos == 1 %}
+									{% if app.user.productos == 1 %}
+										<li class="nav-item">
+											<a href="{{path("producto")}}" class="nav-link">Productos</a>
+										</li>
+									{% endif %}
+								{% endif %}
+							
+								{% if app.user.rol.cargarProductos == 1 %}
+									{% if app.user.cargarProductos == 1 %}
+										<li class="nav-item">
+											<a href="{{path("producto_load")}}" class="nav-link">Cargar Productos</a>
+										</li>
+									{% endif %}
+								{% endif %}
+								
+							</ul>
+						</div>
+					</li>
+
+						<li class="nav-item">
+					
+						<a class="nav-link menu-link" href="#sidebarInventario" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarInventario">
+							<i class="fa fa-shopping-cart"></i>
+							<span>Inventario</span>
+						</a>
+						<div class="collapse menu-dropdown" id="sidebarInventario">
+							<ul class="nav nav-sm flex-column">
+						
+								
+								{% if app.user.rol.entradainventario == 1 %}
+									{% if app.user.entradainventario == 1 %}
+										<li class="nav-item">
+											<a href="{{path("entrada_inventario_compra")}}" class="nav-link">Entrada de Inventario</a>
+										</li>
+									{% endif %}
+								{% endif %}
+								{% if app.user.rol.salidainventario == 1 %}
+									{% if app.user.salidainventario == 1 %}
+										<li class="nav-item">
+											<a href="{{path("salida_inventario_compra")}}" class="nav-link">Salida de Inventario</a>
+										</li>
+									{% endif %}
+								{% endif %}
+								{% if app.user.rol.reporteentradainventario == 1 %}
+									{% if app.user.reporteentradainventario == 1 %}
+										<li class="nav-item">
+											<a href="{{path("entrada_inventario")}}" class="nav-link">Reporte Entrada de Inventario</a>
+										</li>
+									{% endif %}
+								{% endif %}
+								{% if app.user.rol.reportesalidainventario == 1 %}
+									{% if app.user.reportesalidainventario == 1 %}
+										<li class="nav-item">
+											<a href="{{path("salida_inventario")}}" class="nav-link">Reporte Salida de Inventario</a>
+										</li>
+									{% endif %}
+								{% endif %}
+						
+								</ul>
+						</div>
+					</li>
+
+					<li class="nav-item">
+						<a class="nav-link menu-link" href="#sidebarDashboards" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarDashboards">
+							<i class="fa fa-dollar"></i>
+							<span>Gestión Ventas</span>
+						</a>
+						<div class="collapse menu-dropdown" id="sidebarDashboards">
+							<ul class="nav nav-sm flex-column">
+								{% if is_granted('ROLE_EMISOR_ADMIN') %}
+									{% if app.user.rol.facturamasivaxcliente == 1 %}
+										{# {% if app.user.facturamasivaxcliente == 1 %}
+											<li class="nav-item">
+												<a href="{{path("masiva")}}" class="nav-link">Facturas Masivas x Cliente</a>
+											</li>
+										{% endif %} #}
+									{% endif %}
+									{# {% if app.user.rol.autorizacionmasiva == 1 %}
+										{% if app.user.autorizacionmasiva == 1 %}
+											<li class="nav-item">
+												<a href="{{path("factura_masiva")}}" class="nav-link">Autorizaci&oacute;n Masiva</a>
+											</li>
+										{% endif %}
+									{% endif %} #}
+								{% endif %}
+								
+								{% if app.user.rol.proforma == 1 %}
+									{% if app.user.proforma == 1 %}
+										<li class="nav-item">
+											<a href="{{path("proforma")}}" class="nav-link">Proformas</a>
+										</li>
+									{% endif %}
+								{% endif %}
+
+								{% if app.user.rol.factura == 1 %}
+									{% if app.user.factura == 1 %}
+										<li class="nav-item">
+											<a href="{{path("factura")}}" class="nav-link">Facturas</a>
+										</li>
+									{% endif %}
+								{% endif %}
+
+								{% if app.user.rol.guia == 1 %}
+									{% if app.user.guia == 1 %}
+										<li class="nav-item">
+											<a href="{{path("guia")}}" class="nav-link">Guías De Remisión</a>
+										</li>
+									{% endif %}
+								{% endif %}
+
+								{% if app.user.rol.retencion == 1 %}
+									{% if app.user.retencion == 1 %}
+										<li class="nav-item">
+                                            <a href="{{path("retencionRecibida")}}" class="nav-link">Retenciones Recibidas</a>
+                                        </li>
+									{% endif %}
+								{% endif %}
+
+								{% if app.user.rol.notacredito == 1 %}
+									{% if app.user.notacredito == 1 %}
+										<li class="nav-item">
+											<a href="{{path("notacredito")}}" class="nav-link">Notas Cr&eacute;dito</a>
+										</li>
+									{% endif %}
+								{% endif %}
+								{% if app.user.rol.notadebito == 1 %}
+									{% if app.user.notadebito == 1 %}
+										<li class="nav-item">
+											<a href="{{path("notadebito")}}" class="nav-link">Notas D&eacute;bito</a>
+										</li>
+									{% endif %}
+								{% endif %}
+								
+						
+							
+								{# {% if app.user.rol.proformaivaincluido == 1 %}
+									{% if app.user.proformaivaincluido == 1 %}
+										<li class="nav-item">
+											<a href="{{path("proformaivaincluido")}}" class="nav-link">Proformas iva incluido</a>
+										</li>
+									{% endif %}
+								{% endif %} #}
+							</ul>
+						</div>
+					</li>
+
+					<li class="nav-item">
+						<a class="nav-link menu-link" href="#sidebarProveedores" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarProveedores">
+							<i class="fa fa-shopping-cart"></i>
+							<span>Gestión Compras</span>
+						</a>
+						<div class="collapse menu-dropdown" id="sidebarProveedores">
+							<ul class="nav nav-sm flex-column">
+
+
+							
+								{% if app.user.rol.compra == 1 %}
+									{% if app.user.compra == 1 %}
+										<li class="nav-item">
+											<a href="{{path("compra")}}" class="nav-link">Facturas Proveedores</a>
+										</li>
+									{% endif %}
+								{% endif %}
+
+								{% if app.user.rol.liquidacioncompra == 1 %}
+									{% if app.user.liquidacioncompra == 1 %}
+										<li class="nav-item">
+											<a href="{{path("liquidacion")}}" class="nav-link">Liquidaciones de Compras</a>
+										</li>
+									{% endif %}
+								{% endif %}
+
+								{% if app.user.rol.retencion == 1 %}
+									{% if app.user.retencion == 1 %}
+										<li class="nav-item">
+											<a href="{{path("retencion")}}" class="nav-link">Retenciones Emitidas</a>
+										</li>
+									{% endif %}
+								{% endif %} 
+
+								<li class="nav-item">
+									<a href="{{path("notacreditoproveedor")}}" class="nav-link">Notas Crédito </a>
+								</li>
+
+								<li class="nav-item">
+									<a href="{{path("notadebito_proveedor")}}" class="nav-link">Notas Débito </a>
+								</li>
+							</ul>
+						</div>
+					</li>
+
+					
+					<li class="nav-item">
+						<a class="nav-link menu-link" href="#sidebarTesoreria" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarTesoreria">
+							<i class="fa fa-calculator"></i>
+							<span>Cartera</span>
+						</a>
+						<div class="collapse menu-dropdown" id="sidebarTesoreria">
+							<ul class="nav nav-sm flex-column">
+
+
+								<li class="nav-item">
+									<a href="{{path("pagos")}}" class="nav-link">Pagos Proveedores</a>
+								</li>
+
+								<li class="nav-item">
+									<a href="{{path("cobros")}}" class="nav-link">Cobros Clientes</a>
+								</li>
+
+								
+										{# <li class="nav-item">
+											<a href="{{path("banco")}}" class="nav-link">Bancos</a>
+										</li> #}
+
+										<li class="nav-item">
+											<a href="{{path("crucedocumentos")}}" class="nav-link">Cruces Documentos</a>
+										</li>
+
+
+										<li class="nav-item">
+											<a href="{{path("cierredocumentos")}}" class="nav-link">Cierres Anticipos</a>
+										</li>
+
+										<li class="nav-item">
+											<a href="{{path("conciliacion")}}" class="nav-link">Conciliación Bancaria</a>
+										</li>
+
+										<li class="nav-item">
+											<a href="{{ path("banco") }}" class="nav-link">Bancos</a>
+										</li>
+										<li class="nav-item">
+											<a href="{{ path("cuentasbancarias") }}" class="nav-link">Cuentas Bancarias</a>
+										</li>
+							</ul>
+						</div>
+					</li>
+
+					<li class="nav-item">
+                        <a class="nav-link menu-link" href="#Contabilidad" data-bs-toggle="collapse" role="button"
+                           aria-expanded="false" aria-controls="Contabilidad">
+                            <i class="fa fa-dollar"></i>
+                            <span>Contabilidad</span>
+                        </a>
+                        <div class="collapse menu-dropdown" id="Contabilidad">
+                            <ul class="nav nav-sm flex-column">
+	    						<li class="nav-item">
+                                    <a href="{{path("AsientosAction")}}" class="nav-link">Asientos Diarios</a>
+                                </li>
+
+								
+								
+								{% if is_granted('ROLE_EMISOR_ADMIN') %}
+									<li>
+										<a href="{{path("ats")}}" class="nav-link">Generar ATS</a>
+									</li>
+								{% endif %}
+
+                                <li class="nav-item">
+                                    <a href="{{path("EjercicioContable")}}" class="nav-link">Ejercicios Contables</a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="{{path("PeriodoContable")}}" class="nav-link">Períodos Contables</a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="{{path("TipoCuenta")}}" class="nav-link">Tipos de Cuenta</a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="{{path("PlanCuenta")}}" class="nav-link">Plan de Cuentas</a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="{{path("AsientoContablePlantilla")}}" class="nav-link">Plantillas Contables</a>
+                                </li>
+
+                            
+
+
+                            </ul>
+                        </div>
+                    </li>
+
+					<li class="nav-item">
+						<a class="nav-link menu-link" href="#sidebarActijosFijos" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarActijosFijos">
+							<i class="fa fa-bus"></i>
+							<span>Activos Fijos</span>
+						</a>
+						<div class="collapse menu-dropdown" id="sidebarActijosFijos">
+							<ul class="nav nav-sm flex-column">
+								<li class="nav-item">
+									<a href="{{path("catalogo")}}" class="nav-link">Categorías</a>
+								</li>
+								<li class="nav-item">
+									<a href="{{path("subcatalogo")}}" class="nav-link">Subcategorías</a>
+								</li>
+								<li></li>
+								<li class="nav-item">
+									<a href="{{path("activosfijos")}}" class="nav-link">Ficha de Activos Fijos</a>
+								</li>
+						
+								<li class="nav-item">
+									<a href="{{path("depre")}}" class="nav-link">Depreciación Activos</a>
+								</li>
+
+
+							</ul>
+						</div>
+					</li>
+
+
+					
+				{% endif %}
+
+				
+			{% if is_granted('ROLE_EMISOR_ADMIN')  %}
+                <li>
+                    <a class="nav-link menu-link" href="#sidebarTalentohumano" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarTalentohumano">
+                        <i class="fa fa-users"></i>
+                        <span> Talento Humano</span>
+                    </a>
+                    <div class="collapse menu-dropdown" id="sidebarTalentohumano">
+                        <ul class="nav nav-sm flex-column">
+								<li class="nav-item">
+									<a href="{{ path("empleado") }}" class="nav-link">Empleado</a>
+								</li>  
+								<li class="nav-item">
+									<a href="{{ path("documentacion") }}" class="nav-link">Documentación</a>
+								</li>
+								<li class="nav-item">
+									<a href="{{ path("jornadalaboral") }}" class="nav-link">Jornada Laboral</a>
+								</li>
+								<li class="nav-item">
+									<a href="{{ path("indiceriesgo") }}" class="nav-link">Indice de Riesgo</a>
+								</li>
+								<li>
+									<a class="nav-link menu-link" href="#sidebarNomina" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarNomina">
+										<i class="fa fa-address-card"></i>
+										<span> Nomina</span>
+									</a>
+									<div class="collapse menu-dropdown" id="sidebarNomina">
+										<ul class="nav nav-sm flex-column">
+											<li class="nav-item">
+												<a href="{{ path("nomina") }}" class="nav-link">Nomina Empleados</a>
+											</li>
+											{#<li class="nav-item">
+												<a href="{{ path("horasExtras_new") }}" class="nav-link">crear Hora extra</a>
+											</li>#}
+											<li class="nav-item">
+												<a href="{{ path("nominaTipoCasos") }}" class="nav-link">Tipo de Casos</a>
+											</li>
+											{#<li class="nav-item">
+												<a href="{{ path("beneficiosLey_new") }}" class="nav-link">crear Beneficios de Ley</a>
+											</li>#}
+											<li class="nav-item">
+												<a href="{{ path("aportesIESS") }}" class="nav-link">Aportes IESS</a>
+											</li>
+											{#<li class="nav-item">
+												<a href="{{ path("nominaVacaciones_new") }}" class="nav-link">crear Vacaciones</a>
+											</li>#}
+										</ul>
+									</div>
+								</li>
+							</ul>
+                    </div>
+                </li>
+
+				<li class="nav-item">
+					<a class="nav-link menu-link" href="#sidebarReporte" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarReporte">
+						<i class="fa fa-edit"></i>
+						<span>Reportes</span>
+					</a>
+						<div class="collapse menu-dropdown" id="sidebarReporte">
+							<ul class="nav nav-sm flex-column">
+
+								<a class="nav-link menu-link" href="#sidebarReporteInventario" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarReporteInventario">
+									<i class="fa fa-address-card"></i>
+									<span> Inventarios</span>
+								</a>
+								<div class="collapse menu-dropdown" id="sidebarReporteInventario">
+									<ul class="nav nav-sm flex-column">
+
+										{% if app.user.rol.reporteproductos == 1 %}
+											{% if app.user.reporteproductos == 1 %}
+												<li class="nav-item">
+													<a href="{{path("reporte_ventas_detalladaproducto")}}" class="nav-link">Reporte de Productos</a>
+												</li>
+											{% endif %}
+										{% endif %}
+
+								
+				
+										{% if app.user.reportedeinventario == 1 %}
+											<li class="nav-item">
+												<a href="{{path("reporte_de_inventario")}}" class="nav-link">Reporte de Inventario</a>
+											</li>
+										{% endif %}
+
+										<li class="nav-item">
+											<a href="{{path("reporte_kardex")}}" class="nav-link">Reporte de Kardex</a>
+										</li>
+										
+									</ul>
+								</div>
+
+
+
+								<a class="nav-link menu-link" href="#sidebarReporteGestionv" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarReporteGestionv">
+									<i class="fa fa-address-card"></i>
+									<span> Gestión Ventas</span>
+								</a>
+								<div class="collapse menu-dropdown" id="sidebarReporteGestionv">
+									<ul class="nav nav-sm flex-column">
+
+										{% if app.user.rol.comprobantes == 1 %}
+											{% if app.user.comprobantes == 1 %}
+												<li class="nav-item">
+													<a href="{{path("reporte")}}" class="nav-link">Comprobantes Electrónicos</a>
+												</li>
+											{% endif %}
+										{% endif %}
+
+										{% if app.user.rol.ventas == 1 %}
+									{% if app.user.ventas == 1 %}
+										<li class="nav-item">
+											<a href="{{path("reporte_ventas")}}" class="nav-link">Ventas Autorizadas</a>
+										</li>
+									{% endif %}
+								{% endif %}
+								{% if app.user.rol.resumenventasxcliente == 1 %}
+									{% if app.user.resumenventasxcliente == 1 %}
+										<li class="nav-item">
+											<a href="{{path("reporte_clientes")}}" class="nav-link">Ventas por Clientes</a>
+										</li>
+									{% endif %}
+								{% endif %}
+								{% if app.user.rol.ventasdetalladas == 1 %}
+									{% if app.user.ventasdetalladas == 1 %}
+										<li class="nav-item">
+											<a href="{{path("reporte_ventas_detallada")}}" class="nav-link">Ventas Detalladas</a>
+										</li>
+									{% endif %}
+								{% endif %}
+								{% if app.user.rol.ventasxclientexfecha == 1 %}
+									{% if app.user.ventasxclientexfecha == 1 %}
+										<li class="nav-item">
+											<a href="{{path("reporte_ventas_detalladafecha")}}" class="nav-link">Ventas por Clientes por Fecha</a>
+										</li>
+									{% endif %}
+								{% endif %}
+
+								{% if app.user.reporteutilidades == 1 %}
+									<li class="nav-item">
+										<a href="{{path("reporte_ventas_ulidades")}}" class="nav-link">Reporte de Utilidades</a>
+									</li>
+								{% endif %}
+
+								{% if app.user.rol.reporteproductosventas == 1 %}
+									{% if app.user.reporteproductosventas == 1 %}
+										<li class="nav-item">
+											<a href="{{path("reporte_productos_ventas")}}" class="nav-link">Reporte de Productos y Ventas</a>
+										</li>
+									{% endif %}
+								{% endif %}
+
+									{% if app.user.rol.retencionFecha == 1 %}
+										{% if app.user.retencionFecha == 1 %}
+											<li class="nav-item">
+												<a href="{{path("retenciones_factura")}}" class="nav-link">Retenciones Recibidas</a>
+											</li>
+										{% endif %}
+									{% endif %}
+
+									{% if is_granted('ROLE_EMISOR_ADMIN') %}
+										{% if app.user.rol.retenciontotal == 1 %}
+											{% if app.user.retenciontotal == 1 %}
+												<li class="nav-item">
+													<a href="{{path("total-retenciones")}}" class="nav-link">Retenciones Total</a>
+												</li>
+											{% endif %}
+									{% endif %}
+								
+
+								{% endif %}
+										
+									</ul>
+								</div>
+
+								<a class="nav-link menu-link" href="#sidebarReporteGestionC" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarReporteGestionC">
+									<i class="fa fa-address-card"></i>
+									<span> Gestión Compras</span>
+								</a>
+								<div class="collapse menu-dropdown" id="sidebarReporteGestionC">
+									<ul class="nav nav-sm flex-column">
+
+									{% if app.user.rol.comprobantes == 1 %}
+										{% if app.user.comprobantes == 1 %}
+										<li class="nav-item">
+											<a href="{{path("reporte")}}" class="nav-link">Comprobantes Electrónicos</a>
+										</li>
+										{% endif %}
+									{% endif %}
+
+										{% if is_granted('ROLE_EMISOR_ADMIN') %}
+									{% if app.user.rol.retenciontotal == 1 %}
+										{% if app.user.retenciontotal == 1 %}
+											<li class="nav-item">
+												<a href="{{path("total-retenciones")}}" class="nav-link">Retenciones Emitidas</a>
+											</li>
+										{% endif %}
+									{% endif %}
+								{% endif %}
+
+									{% if app.user.rol.resumencompras == 1 %}
+									{% if app.user.resumencompras == 1 %}
+										<li class="nav-item">
+											<a href="{{path("reporte_ventas_detallada-anual")}}" class="nav-link">Resumen Compras</a>
+										</li>
+									{% endif %}
+								{% endif %}
+									
+										
+									</ul>
+								</div>
+
+								<a class="nav-link menu-link" href="#sidebarReporteCartera" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarReporteCartera">
+									<i class="fa fa-address-card"></i>
+									<span> Cartera</span>
+								</a>
+								<div class="collapse menu-dropdown" id="sidebarReporteCartera">
+									<ul class="nav nav-sm flex-column">
+
+									
+										
+									</ul>
+								</div>
+
+								<a class="nav-link menu-link" href="#sidebarReporteContabilidad" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarReporteContabilidad">
+									<i class="fa fa-address-card"></i>
+									<span>Contabilidad</span>
+								</a>
+								<div class="collapse menu-dropdown" id="sidebarReporteContabilidad">
+									<ul class="nav nav-sm flex-column">
+
+										
+										
+									</ul>
+								</div>
+
+								<a class="nav-link menu-link" href="#sidebarReporteAcivosFijos" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarReporteAcivosFijos">
+									<i class="fa fa-address-card"></i>
+									<span>Activos Fijos</span>
+								</a>
+								<div class="collapse menu-dropdown" id="sidebarReporteAcivosFijos">
+									<ul class="nav nav-sm flex-column">
+
+										
+										
+									</ul>
+								</div>
+
+								<a class="nav-link menu-link" href="#sidebarReporteTalento" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarReporteTalento">
+									<i class="fa fa-address-card"></i>
+									<span>Talento Humano</span>
+								</a>
+								<div class="collapse menu-dropdown" id="sidebarReporteTalento">
+									<ul class="nav nav-sm flex-column">
+
+										
+										
+									</ul>
+								</div>
+							
+							
+							
+							</ul>
+						</div>
+				</li>
+
+			{% endif %}
+
+				<li class="nav-item">
+					<a class="nav-link menu-link" href="#sidebarAdministrar" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarAdministrar">
+						<i class="fa fa-wrench"></i>
+						<span>Configuración</span>
+					</a>
+
+					<div class="collapse menu-dropdown" id="sidebarAdministrar">
+						<ul class="nav nav-sm flex-column">
+							{% if is_granted('ROLE_ADMIN') %}
+								
+							  	<li class="nav-item">
+                                    <a href="{{path("actividadempresarial")}}" class="nav-link">Actividad Empresarial</a>
+                                </li>
+								<li class="nav-item">
+                                    <a href="{{path("region")}}" class="nav-link">Regi&oacute;n</a>
+                                </li>
+								<li class="nav-item">
+                                    <a href="{{path("sbu")}}" class="nav-link">Sbu(Salario Basico Unificado)</a>
+                                </li>
+								<li class="nav-item">
+                                    <a href="{{path("sueldoMSectorial")}}" class="nav-link">Sueldo Minimo Sectorial</a>
+                                </li>
+								<li class="nav-item">
+									<a href="{{ path("emisor") }}" class="nav-link">Emisores</a>
+								</li>
+
+							{% endif %}
+
+
+							{% if is_granted('ROLE_EMISOR_ADMIN') %}
+							 <li class="nav-item">
+                                    <a href="{{path("GrupoEmpresarial")}}" class="nav-link">Grupo Empresarial</a>
+                              </li>
+							  <li class="nav-item">
+									<a href="{{ path("emisor") }}" class="nav-link">Emisor</a>
+							  </li>
+								{# <li class="nav-item">
+									<a href="{{ path("borrar_doc") }}" class="nav-link">Borrar Doc. Prueba</a>
+								</li> #}
+							{% endif %}
+							{% if is_granted('ROLE_ADMIN') or is_granted('ROLE_EMISOR_ADMIN') %}
+
+                               
+								
+                               {# <li class="nav-item d-none">
+                                    <a href="{{path("Empresa")}}" class="nav-link">Empresa</a>
+                                </li> #}
+							
+								<li class="nav-item">
+                                    <a href="{{path("UbicacionesGeograficas")}}" class="nav-link">Ubicaciones Geográficas</a>
+                                </li>
+								<li class="nav-item">
+									<a href="{{path("ubicacionorganica")}}" class="nav-link">Ubicaciones Orgánicas</a>
+								</li>
+                                <li class="nav-item">
+                                    <a href="{{path("CentroCosto")}}" class="nav-link">Centros de Costo</a>
+                                </li>
+
+								<li class="nav-item">
+									<a href="{{ path("establecimiento") }}" class="nav-link">Establecimientos</a>
+								</li>
+								<li class="nav-item">
+									<a href="{{ path("ptoemision") }}" class="nav-link">Puntos de Emisión</a>
+								</li>
+							{% endif %}
+
+							{% if is_granted('ROLE_ADMIN') %}
+								<li class="nav-item">
+									<a class="nav-link menu-link" href="#sidebarImpuestos" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarImpuestos">
+										<i class="fa fa-wrench"></i>
+										<span>Impuestos</span>
+									</a>
+									<div class="collapse menu-dropdown" id="sidebarImpuestos">
+										<ul class="nav nav-sm flex-column">
+											<li>
+												<a href="{{ path("impuesto_iva") }}" class="nav-link">IVA</a>
+											</li>
+											<li>
+												<a href="{{ path("impuesto_ice") }}" class="nav-link">ICE</a>
+											</li>
+											<li>
+												<a href="{{ path("impuesto_irbpnr") }}" class="nav-link">IRBPNR</a>
+											</li>
+										</ul>
+									</div>
+									<!-- /.nav-third-level -->
+								</li>
+							{% endif %}
+							{% if is_granted('ROLE_EMISOR_ADMIN') %}
+								{# <li class="nav-item">
+									<a href="{{ path("facturas_load") }}" class="nav-link">Cargar Facturas</a>
+								</li> #}
+							
+								<li class="nav-item">
+									<a href="{{ path("codigosretencion") }}" class="nav-link">Códigos de Retención</a>
+								</li>
+							
+							{% endif %}
+							{% if is_granted('ROLE_ADMIN') %}
+								{# <li class="nav-item">
+									<a href="{{ path("plan") }}" class="nav-link">Planes</a>
+								</li> #}
+								<li class="nav-item">
+									<a href="{{ path("rol") }}" class="nav-link">Roles</a>
+								</li>
+							{% endif %}
+							{% if is_granted('ROLE_ADMIN')  %}
+								{% if app.user.rol.usuarios == 1 %}
+									{% if app.user.usuarios == 1 %}
+										<li class="nav-item">
+											<a href="{{path("usuario")}}" class="nav-link">Usuarios</a>
+										</li>
+									{% endif %}
+									{% if is_granted('ROLE_ADMIN')  %}
+										<li class="nav-item">
+											<a href="{{path("usuario_admin")}}" class="nav-link">Usuarios con Rol Administrador</a>
+										</li>
+									{% endif %}
+								{% endif %}
+							{% endif %}
+						</ul>
+					</div>
+					<!-- /.nav-second-level -->
+				</li>
+			</ul>
+		</div>
+		<!-- Sidebar -->
+	</div>
+
+	<div class="sidebar-background"></div>
+</div>
+<!-- Left Sidebar End -->
+<!-- Vertical Overlay-->
+<div class="vertical-overlay"></div>

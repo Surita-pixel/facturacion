@@ -1,0 +1,112 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+{% block panel_title %}
+<i class="fa fa-bar-chart-o fa-fw"></i> {{entity.razonSocial}}
+<div class="pull-right">
+    <div class="btn-group">
+        <button class="btn btn-info btn-xs dropdown-toggle"
+                type="button" data-toggle="dropdown">
+            <i class="fa fa-list"></i>
+            Acciones <span class="caret"></span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-right" role="menu">
+            <li><a href="" onclick="document.getElementById('submit').click();return false;"><i class="fa fa-floppy-o"></i> Guardar</a></li>
+            {% if is_granted('ROLE_ADMIN') %}
+            <li><a href="{{ path('emisor_new') }}"><i class="fa fa-plus-circle"></i> Nuevo</a></li>
+            {% endif %}
+            <li><a href="{{ path('emisor') }}"><i class="fa fa-undo"></i> Cancelar</a></li>
+            
+            {% if is_granted('ROLE_ADMIN') %}
+            <li class="divider"></li>
+            <li><a class="accion" href="" data-toggle="modal" data-target="#confirm-delete" type="button" accion = "delete"><i class="glyphicon glyphicon-trash icon-white"></i> Eliminar</a></li>
+            {% endif %}
+        </ul>
+    </div>
+
+</div>
+{% endblock %}
+{% block content %}
+
+{{ form_start(edit_form) }}
+   {{ form_widget(edit_form) }}
+    <button id="submit" class="hidden" type="submit">    </button>
+
+{{ form_end(edit_form) }}
+{{ form(delete_form) }}
+
+{% endblock %}
+{% block javascript %}
+    <script src="{{asset('recursos/bower_components/datatables/media/js/jquery.dataTables.js')}}"></script>
+    <script src="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.min.js')}}"></script>
+    <script src="{{asset('recursos/js/script.js')}}"></script>
+
+    <script>
+
+    document.addEventListener('DOMContentLoaded', function() {
+    // Selecciona el elemento <select> por su ID
+    var ambienteField = document.getElementById('factelbundle_emisor_ambiente');
+
+        if (ambienteField) {
+            // Encuentra la opción "Producción" por su valor
+            var optionToDisable = ambienteField.querySelector('option[value="2"]');
+
+            if (optionToDisable) {
+                optionToDisable.disabled = true;
+                // Opcional: ocultar la opción si prefieres que no sea visible
+                // optionToDisable.style.display = 'none';
+            }
+        } else {
+            console.error('El elemento <select> con ID "factelbundle_emisor_ambiente" no se encontró.');
+        }
+
+        const artesanocalificado = document.querySelector('select[name="factelbundle_emisor[artesanocalificado]"]');
+        //console.log(artesanocalificado)
+        const numeroField = document.querySelector('.numero-field').closest('.form-group');
+
+        function toggleNumeroField() {
+            if (artesanocalificado.value === 'SI') {
+                numeroField.style.display = 'block';
+            } else {
+                numeroField.style.display = 'none';
+                $('#factelbundle_emisor_numeroartesanocalificado').val('')
+            }
+        }
+
+        // Inicializar el estado del campo
+        toggleNumeroField();
+
+        // Añadir un listener para el cambio en el campo tipoContribuyente
+        artesanocalificado.addEventListener('change', toggleNumeroField);
+    });
+        document.getElementById('factelbundle_emisor_logo').required = false;
+        document.getElementById('factelbundle_emisor_firma').required = false;
+        
+        document.getElementById('factelbundle_emisor_passFirma_first').value = 'defecto'
+        document.getElementById('factelbundle_emisor_passFirma_second').value = 'defecto'
+        document.getElementById('factelbundle_emisor_passCorreo_first').value = 'defecto'
+        document.getElementById('factelbundle_emisor_passCorreo_second').value = 'defecto'
+        firma = '{{entity.dirFirma}}';
+        logo = '{{entity.dirLogo}}';
+        //logo
+        const fileInputLogo = document.getElementById('factelbundle_emisor_logo');
+        const myFile = new File(['Hello World!'], logo, {
+            type: 'text/plain',
+            lastModified: new Date(),
+        });
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(myFile);
+        fileInputLogo.files = dataTransfer.files;
+        //firma
+        const fileInputFirma = document.getElementById('factelbundle_emisor_firma');
+        const dirFirma = document.getElementById("dirFirma");
+        
+        const myFile2 = new File(['Hello World!'], firma, {
+            type: 'text/plain',
+            lastModified: new Date(),
+        });
+        const dataTransfer2 = new DataTransfer();
+        dataTransfer2.items.add(myFile2);
+        fileInputFirma.files = dataTransfer2.files;
+
+        console.log(firma)
+    </script>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+{% block panel_title %}
+<i class="fa fa-bar-chart-o fa-fw"></i> {{entity.nombre}}
+<div class="pull-right">
+    <div class="btn-group">
+        <button class="btn btn-info btn-xs dropdown-toggle"
+                type="button" data-toggle="dropdown">
+            <i class="fa fa-list"></i>
+            Acciones <span class="caret"></span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-right" role="menu">
+            <li><a href="" onclick="document.getElementById('submit').click();return false;"><i class="fa fa-floppy-o"></i> Guardar</a></li>
+            <li><a href="{{ path('cliente_new') }}"><i class="fa fa-plus-circle"></i> Nuevo</a></li>
+            <li><a href="{{ path('cliente') }}"><i class="fa fa-undo"></i> Cancelar</a></li>
+            <li class="divider"></li>
+            <li><a class="accion" href="" data-toggle="modal" data-target="#confirm-delete" type="button" accion = "delete"><i class="glyphicon glyphicon-trash icon-white"></i> Eliminar</a></li>
+        </ul>
+    </div>
+
+</div>
+{% endblock %}
+{% block content %}
+
+{{ form_start(edit_form) }}
+   {{ form_widget(edit_form) }}
+
+<button class="hidden" id="submit" type="submit"></button>
+{{ form_end(edit_form) }}
+{{ form(delete_form) }}
+
+{% endblock %}
+{% block javascript %}
+
+    <script>
+        $(document).ready(function() {
+            $('#factelbundle_cliente_identificacion').after('<span id="mensajetipoidentificacion" style="color:red"></span>');
+            $('#factelbundle_cliente_tipoIdentificacion').on('change', function() {
+                var tipo = $(this).val();
+                var identificacion = $('#factelbundle_cliente_identificacion');
+
+                if (tipo === '04') { // RUC
+                    identificacion.attr('maxlength', 13);
+                    identificacion.attr('pattern', '\\d{10}001'); // Patrón para 10 dígitos seguidos de 001
+                    identificacion.attr('title', 'El RUC debe tener 13 dígitos y terminar en 001');
+                    $('#mensajetipoidentificacion').text('El RUC debe tener 13 dígitos y terminar en 001');
+                    //alert('Recuerda que el RUC debe tener 13 dígitos y terminar en 001');
+                } else if (tipo === '05') { // Cédula
+                    identificacion.attr('maxlength', 10);
+                    identificacion.attr('pattern', '\\d{10}'); // Patrón para 10 dígitos
+                    identificacion.attr('title', 'La Cédula debe tener exactamente 10 dígitos');
+                    //alert('Recuerda que la Cédula debe tener exactamente 10 dígitos');
+                    $('#mensajetipoidentificacion').text('Recuerda que la Cédula debe tener exactamente 10 dígitos');
+                } else {
+                    identificacion.removeAttr('maxlength');
+                    identificacion.removeAttr('pattern');
+                    identificacion.removeAttr('title');
+                    $('#mensajetipoidentificacion').text('');
+                    //alert('Identificación sin restricciones específicas.');
+                }
+            });
+
+            $('#factelbundle_cliente_identificacion').on('input', function() {
+                var tipo = $('#factelbundle_cliente_tipoIdentificacion').val();
+                var valor = $(this).val();
+                var mensajeError = '';
+
+                if (tipo === '04') { // Validación para RUC
+                    if (!/^\d{10}001$/.test(valor)) {
+                        mensajeError = 'El RUC debe tener 13 dígitos y terminar en 001';
+                    }
+                } else if (tipo === '05') { // Validación para Cédula
+                    if (!/^\d{10}$/.test(valor)) {
+                        mensajeError = 'La Cédula debe tener exactamente 10 dígitos';
+                    }
+                }
+
+                if (mensajeError) {
+                    $('#mensajetipoidentificacion').text(mensajeError);
+                } else {
+                    $('#mensajetipoidentificacion').text('');
+                }
+            });
+        });
+        $("#factelbundle_cliente_celular").on('input', function () { 
+            this.value = this.value.replace(/[^0-9]$/,'');
+        });
+        document.getElementById('factelbundle_cliente_tipoIdentificacion').addEventListener('change', function() {
+            var tipo = this.value;
+            var identificacion = document.getElementById('factelbundle_cliente_identificacion');
+
+            if (tipo === '04') { // RUC
+                identificacion.maxLength = 13;
+                identificacion.pattern = '\\d{10}001'; // Patrón para 10 dígitos seguidos de 001
+                identificacion.title = 'El RUC debe tener 13 dígitos y terminar en 001';
+            } else if (tipo === '05') { // Cédula
+                identificacion.maxLength = 13;
+                identificacion.pattern = '\\d{10}'; // Patrón para 10 dígitos
+                identificacion.title = 'La Cédula debe tener exactamente 10 dígitos';
+            } else {
+                identificacion.removeAttribute('maxlength');
+                identificacion.removeAttribute('pattern');
+                identificacion.removeAttribute('title');
+            }
+        });
+        $('#factelbundle_cliente_tipoIdentificacion').change(function() {
+            
+            val = $('#factelbundle_cliente_tipoIdentificacion').val();
+            /*alert(val)
+            if(val == "09"){
+                this.value = this.value.replace(/[^A-Za-z0-9]$/,'');
+                $('#factelbundle_cliente_identificacion').val('').prop('maxLength', 8);
+                $('#factelbundle_cliente_identificacion').on('input',function() {
+                    this.value = this.value.toUpperCase().replace(/[^A-Z0-9]$/,'');
+                })
+            }else if(val== "04"){
+                alert("netra aca")
+                
+                $('#factelbundle_cliente_identificacion').val('').prop('maxLength', 13);
+                $('#factelbundle_cliente_identificacion').on('input',function() {
+                    this.value = this.value.replace(/[^0-9]$/,'');
+                })
+            }*/
+                if(val == "04"){
+                    $("#factelbundle_cliente_identificacion").val('');
+                    $("#factelbundle_cliente_identificacion").on('input', function () { 
+                        this.value = this.value.replace(/^[a-zA-Z ]+$/,'');
+                    })
+                    $("#factelbundle_cliente_identificacion").prop('maxLength', 13);
+                }else if(val=="05"){
+                    $("#factelbundle_cliente_identificacion").val('');
+                    $("#factelbundle_cliente_identificacion").on('input', function () { 
+                        this.value = this.value.replace(/[^0-9]$/,'');
+                    })
+                    $("#factelbundle_cliente_identificacion").prop('maxLength', 10);
+                }else if(val=="09"){
+                    $("#factelbundle_cliente_identificacion").val('').prop('maxLength', 8);
+                    $('#factelbundle_cliente_identificacion').on('input',function() {
+                        this.value = this.value.toUpperCase().replace(/[^A-Z0-9]$/,'');
+                    })
+                }else{
+                    /*$("#factelbundle_cliente_identificacion").on('input', function () { 
+                    });*/
+                    //$("#factelbundle_cliente_identificacion").val('');    
+                   $("#factelbundle_cliente_identificacion").prop('maxLength', 25);
+                }
+                
+        });
+
+        //$("#val").attr("disabled",true);
+       $("#factelbundle_cliente_correoElectronico").change(function(){
+            a = $("#factelbundle_cliente_correoElectronico").val();
+            var caract = new RegExp(/^([a-zA-Z0-9_.+-])+\@(([a-zA-Z0-9-])+\.)+([a-zA-Z0-9]{2,4})+$/);
+            if (caract.test(a) == false){
+                //alert("correo invalido");
+                $('#error').text("Correo invalido");
+                $("button").prop('disabled', true);
+            }else{
+                //alert("correo valido");
+                $('#error').text("");
+                $("button").prop('disabled', false);
+            }           
+        })
+        
+    </script>
+{% endblock %}

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | Sistema</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="{{ asset('recursos/login_nuevo/vendor/bootstrap/css/bootstrap.min.css') }}">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #0d47a1, #1565c0);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+        }
+
+        .login-box {
+            background: #ffffff;
+            width: 420px;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo img {
+            width: 180px;
+        }
+
+        .title {
+            text-align: center;
+            color: #0d47a1;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .form-control {
+            border-radius: 8px;
+            height: 45px;
+        }
+
+        .btn-login {
+            background: #0d47a1;
+            color: #fff;
+            width: 100%;
+            border-radius: 8px;
+            height: 45px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-login:hover {
+            background: #08306b;
+        }
+
+        .error {
+            color: #d32f2f;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        label {
+            font-size: 13px;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <div class="logo">
+        <img src="{{ asset('recursos/img/logo.png') }}" alt="Logo">
+    </div>
+
+    <div class="title">
+        INICIO DE SESIÓN
+    </div>
+
+    {% if error %}
+        <div class="error">
+            {{ error.message }}
+        </div>
+    {% endif %}
+
+    <form action="{{ path('login_check') }}" method="POST">
+
+        <div class="form-group">
+            <label>Usuario</label>
+            <input type="text" name="_username" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label>Contraseña</label>
+            <input type="password" name="_password" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-login mt-3">
+            Iniciar sesión
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

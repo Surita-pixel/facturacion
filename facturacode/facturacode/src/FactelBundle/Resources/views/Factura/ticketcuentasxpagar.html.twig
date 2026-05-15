@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Ticket Cuentas por Cobrar {{entity.estado}}</title>
+    <style>
+        body {
+            font-size: 10px;
+            text-align: left;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .contenedor {
+            width: 200px;
+            margin: 0 auto;
+            padding: 0px;
+        }
+
+        .info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            word-spacing: 3px; /* Ajuste del espaciado entre palabras */
+        }
+
+        .centrado {
+            text-align: center;
+            margin: 0px 0;
+        }
+
+        .separador {
+            border-top: 1px dashed #000;
+            margin: 5px 0;
+        }
+
+        .subtitulo {
+            font-weight: bold;
+            margin-bottom: 2px;
+            text-align: center;
+        }
+
+        .titulo {
+            margin-bottom: 2px;
+            text-align: center;
+        }
+
+        .firma {
+            margin-top: 8px;
+        }
+
+        .campo {
+            width: 120px; /* Ajuste para que las etiquetas tengan un ancho fijo */
+        }
+
+        .valor {
+            width: 150px; /* Ajuste para que los valores tengan un ancho fijo */
+            text-align: right;
+        }
+        .derecha {
+        float: right;
+        }
+        .izquierda {
+            float: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <div>
+            <span class="izquierda str"><strong >Fecha Actual: </strong></span> <span class="derecha">{{"now"|date("d/m/Y")}}</span>
+            <br>
+        </div>
+        <div>
+            <span class="izquierda str"><strong >TOTAL A PAGAR: </strong></span> <span class="derecha">{{entity.factura.valorTotal}}</span>
+            <br>
+        </div>
+
+        <div class="centrado subtitulo">----- INFORMACIÓN ADICIONAL -----</div>
+        <div class="">
+            <span class="campo">Cliente: {{entity.factura.emisor.razonSocial}}</span>
+        </div>
+        <div class="firma">
+            <span class="subtitulo campo">FIRMA: __________________________</span>
+        </div>
+        <div class="centrado subtitulo firma">-------------- PAGO -------------</div>
+        <div class="titulo">
+            <span class=" ">CRÉDITO - CRÉDITO</span>
+        </div>
+        {% if entity.fechavence %}
+            {% if banderaFechafinal == false %}
+                <div>
+                    <span class="izquierda"><strong >STATUS PAGO: </strong></span> <span class="derecha">VENCIDO</span>
+                    <br>
+                </div>
+            {% else %}
+                <div>
+                    <span class="izquierda"><strong >STATUS PAGO: </strong></span> <span class="derecha">PENDIENTE</span>
+                    <br>
+                </div>
+            {% endif %}
+        {% else %}
+            <div>
+                <span class="izquierda"><strong >STATUS PAGO: </strong></span> <span class="derecha">PENDIENTE</span>
+                <br>
+            </div>
+        {% endif %}
+        <div>
+            <span class="izquierda str"><strong >FECHA VENC: </strong></span> <span class="derecha">{% if entity.fechavence %}{{ entity.fechavence|date('Y-m-d') }} {% else %} Sin asignar {% endif %}</span>
+            <br>
+        </div>
+        <div>
+            <span class="izquierda str"><strong >DIAS VENC: </strong></span> <span class="derecha">{{diasfaltanes}}</span>
+            <br>
+        </div>
+        <div>
+            <span class="izquierda str"><strong >TOTAL ABONO: </strong></span> <span class="derecha">{{entity.abono}}</span>
+            <br>
+        </div>
+        <div>
+            <span class="izquierda str"><strong >TOTAL DEBE: </strong></span> <span class="derecha">{{entity.ultimosaldo}}</span>
+            <br>
+        </div>
+
+        <div class="separador"></div>
+    </div>
+</body>
+</html>

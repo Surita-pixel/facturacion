@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Ticket Pago Total Factura</title>
+    <style>
+        body {
+            font-size: 10px;
+            text-align: left;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .contenedor {
+            width: 200px;
+            margin: 0 auto;
+            padding: 0px;
+        }
+
+        .info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            word-spacing: 3px; /* Ajuste del espaciado entre palabras */
+        }
+
+        .centrado {
+            text-align: center;
+            margin: 0px 0;
+        }
+
+        .separador {
+            border-top: 1px dashed #000;
+            margin: 5px 0;
+        }
+
+        .subtitulo {
+            font-weight: bold;
+            margin-bottom: 2px;
+            text-align: center;
+        }
+
+        .titulo {
+            margin-bottom: 2px;
+            text-align: center;
+        }
+
+        .firma {
+            margin-top: 8px;
+        }
+
+        .campo {
+            width: 120px; /* Ajuste para que las etiquetas tengan un ancho fijo */
+        }
+
+        .valor {
+            width: 150px; /* Ajuste para que los valores tengan un ancho fijo */
+            text-align: right;
+        }
+        .derecha {
+        float: right;
+        }
+        .izquierda {
+            float: left;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        table, th, td {
+            border: 1px solid #000;
+        }
+
+        th, td {
+            padding: 5px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <div>
+            <span class="izquierda str"><strong >Fecha Pago: </strong></span> <span class="derecha">{{fecha}}</span>
+            <br>
+        </div>
+        <div>
+            <span class="izquierda str"><strong >TOTAL A PAGAR: </strong></span> <span class="derecha">{{sumatotal|number_format(2)}}</span>
+            <br>
+        </div>
+
+        <div class="centrado subtitulo">----- INFORMACIÓN ADICIONAL -----</div>
+        <div class="">
+            <span class="campo">Cliente: {{emisor}}</span>
+        </div>
+        <div class="firma">
+            <span class="subtitulo campo">FIRMA: __________________________</span>
+        </div>
+        <div class="centrado subtitulo firma">-------------- PAGO -------------</div>
+
+        <div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Factura</th>
+                        <th>Abono</th>
+                        <th>Status</th>
+                        <th>Fecha Venc</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in selectedItems %}
+                        <tr>
+                            <td>{{ item.no }}</td>
+                            <td>{{ item.saldo|number_format(2)}}</td>
+                            <td>PAGADA</td>
+                            <td>{{ item.fechavence}}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="separador"></div><br>
+
+        <div>
+            <span class="izquierda str"><strong >TOTAL ABONO: </strong></span> <span class="derecha">{{sumatotal|number_format(2)}}</span>
+            <br>
+        </div>
+    </div>
+</body>
+</html>

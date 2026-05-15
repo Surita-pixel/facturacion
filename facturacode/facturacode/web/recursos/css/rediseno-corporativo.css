@@ -1,0 +1,406 @@
+.theme-corporativo {
+    background: #f4f7fb;
+    color: #243447;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+.theme-corporativo #wrapper {
+    min-height: 100vh;
+}
+
+.theme-corporativo .navbar-default.navbar-static-top {
+    background: linear-gradient(100deg, #0f172a 0%, #1e3a8a 100%);
+    border: 0;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+}
+
+.theme-corporativo .navbar-default .navbar-brand {
+    height: 60px;
+    padding-top: 10px;
+}
+
+.theme-corporativo .navbar-default .navbar-top-links > li > a {
+    color: #e2e8f0;
+}
+
+.theme-corporativo .navbar-default .navbar-top-links > li > a:hover,
+.theme-corporativo .navbar-default .navbar-top-links > li > a:focus {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.theme-corporativo .sidebar {
+    background: #111827;
+    box-shadow: inset -1px 0 0 rgba(148, 163, 184, 0.18);
+}
+
+.theme-corporativo .sidebar ul li a {
+    color: #cbd5e1;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    transition: all 0.2s ease;
+}
+
+.theme-corporativo .sidebar ul li a:hover,
+.theme-corporativo .sidebar ul li a:focus,
+.theme-corporativo .sidebar ul li.active > a {
+    color: #ffffff;
+    background: #1e3a8a;
+}
+
+.theme-corporativo .sidebar .nav-second-level li a,
+.theme-corporativo .sidebar .nav-third-level li a {
+    background: #0f172a;
+    color: #dbeafe;
+    padding-left: 52px;
+}
+
+.theme-corporativo .sidebar .nav-second-level li a:hover,
+.theme-corporativo .sidebar .nav-third-level li a:hover {
+    background: #1d4ed8;
+}
+
+.theme-corporativo #page-wrapper {
+    background: transparent;
+    padding: 22px 20px 30px;
+}
+
+.theme-corporativo .panel {
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+    overflow: hidden;
+}
+
+.theme-corporativo .panel-info > .panel-heading {
+    background: linear-gradient(90deg, #1e40af 0%, #2563eb 100%);
+    border: 0;
+    color: #ffffff;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    padding: 14px 18px;
+}
+
+.theme-corporativo .panel-body {
+    background: #ffffff;
+    padding: 22px;
+}
+
+.theme-corporativo .table {
+    border-radius: 10px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.theme-corporativo .table > thead > tr > th {
+    background: #eff6ff;
+    border-bottom: 1px solid #dbeafe;
+    color: #1e3a8a;
+    font-weight: 600;
+}
+
+.theme-corporativo .table > tbody > tr:hover {
+    background: #f8fbff;
+}
+
+.theme-corporativo .form-control {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: none;
+    min-height: 38px;
+}
+
+.theme-corporativo .form-control:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+}
+
+.theme-corporativo .btn {
+    border-radius: 8px;
+    font-weight: 600;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.theme-corporativo .btn:hover,
+.theme-corporativo .btn:focus {
+    transform: translateY(-1px);
+}
+
+.theme-corporativo .btn-primary {
+    background: linear-gradient(100deg, #1d4ed8 0%, #2563eb 100%);
+    border-color: #1d4ed8;
+}
+
+.theme-corporativo .btn-success {
+    background: linear-gradient(100deg, #15803d 0%, #16a34a 100%);
+    border-color: #15803d;
+}
+
+.theme-corporativo .btn-danger {
+    background: linear-gradient(100deg, #b91c1c 0%, #dc2626 100%);
+    border-color: #b91c1c;
+}
+
+.theme-corporativo .pagination > li > a,
+.theme-corporativo .pagination > li > span {
+    color: #1d4ed8;
+    border-color: #dbeafe;
+}
+
+.theme-corporativo .pagination > .active > a,
+.theme-corporativo .pagination > .active > span {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.theme-corporativo .modal-content {
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.24);
+}
+
+.theme-corporativo .modal-header {
+    background: #eff6ff;
+    border-bottom: 1px solid #dbeafe;
+}
+
+.theme-corporativo .dropdown-menu {
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12);
+}
+
+@media (max-width: 767px) {
+    .theme-corporativo #page-wrapper {
+        padding: 15px 12px 20px;
+    }
+
+    .theme-corporativo .panel-body {
+        padding: 15px;
+    }
+}
+
+.theme-corporativo .module-shell .dataTable_wrapper {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    padding: 14px;
+}
+
+.theme-corporativo .module-shell .dt-buttons .btn {
+    margin-right: 6px;
+    margin-bottom: 8px;
+}
+
+.theme-corporativo .module-shell table.dataTable thead th {
+    white-space: nowrap;
+}
+
+.theme-corporativo .module-cliente-index #divexportar,
+.theme-corporativo .module-factura-index .dt-buttons {
+    margin-bottom: 10px;
+}
+
+.theme-corporativo .module-producto-index .table td,
+.theme-corporativo .module-cliente-index .table td,
+.theme-corporativo .module-factura-index .table td {
+    vertical-align: middle;
+}
+
+.theme-corporativo .module-producto-index .btn,
+.theme-corporativo .module-cliente-index .btn {
+    min-width: 36px;
+}
+
+.theme-corporativo .module-reporte-index .report-filter-panel {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    padding: 18px 12px 8px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.theme-corporativo .module-reporte-index .report-download-btn {
+    min-width: 170px;
+    margin-top: 24px;
+}
+
+.theme-corporativo .module-factura-new .factura-redesign .border {
+    border: 1px solid #dbeafe !important;
+    background: #ffffff;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    padding: 14px 10px 18px;
+}
+
+.theme-corporativo .module-factura-new legend.border,
+.theme-corporativo .module-factura-new .factura-subtitle {
+    border: 0;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 14px;
+    margin-bottom: 10px;
+    width: auto;
+}
+
+.theme-corporativo .module-factura-new .factura-table-wrap {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    padding: 10px;
+    margin-top: 10px;
+}
+
+.theme-corporativo .module-factura-new .textareafactura {
+    width: 100%;
+    min-height: 86px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px;
+    resize: vertical;
+}
+
+/* Menu y topbar en tonos claros corporativos */
+.theme-corporativo .navbar-default.navbar-static-top {
+    background: linear-gradient(100deg, #f8fbff 0%, #eef4ff 100%);
+    border-bottom: 1px solid #dbeafe;
+    box-shadow: 0 6px 18px rgba(30, 64, 175, 0.08);
+}
+
+.theme-corporativo .navbar-default .navbar-top-links > li > a {
+    color: #1e3a8a;
+}
+
+.theme-corporativo .navbar-default .navbar-top-links > li > a:hover,
+.theme-corporativo .navbar-default .navbar-top-links > li > a:focus {
+    color: #1d4ed8;
+    background: #eaf2ff;
+}
+
+.theme-corporativo .sidebar {
+    background: #f8fbff;
+    border-right: 1px solid #dbeafe;
+    box-shadow: none;
+}
+
+.theme-corporativo .sidebar ul li a {
+    color: #334155;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.theme-corporativo .sidebar ul li a:hover,
+.theme-corporativo .sidebar ul li a:focus,
+.theme-corporativo .sidebar ul li.active > a {
+    color: #1d4ed8;
+    background: #eaf2ff;
+}
+
+.theme-corporativo .sidebar .nav-second-level li a,
+.theme-corporativo .sidebar .nav-third-level li a {
+    background: #f1f6ff;
+    color: #334155;
+}
+
+.theme-corporativo .sidebar .nav-second-level li a:hover,
+.theme-corporativo .sidebar .nav-third-level li a:hover {
+    background: #e4eeff;
+    color: #1d4ed8;
+}
+
+/* Dashboard corporativo */
+.theme-corporativo .dashboard-corporativo .dashboard-kpi {
+    border: 1px solid #dbeafe;
+    box-shadow: 0 10px 22px rgba(30, 64, 175, 0.08);
+}
+
+.theme-corporativo .dashboard-corporativo .dashboard-kpi .panel-heading {
+    border: 0;
+    border-radius: 12px;
+}
+
+.theme-corporativo .dashboard-corporativo .dashboard-mini-card {
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+}
+
+.theme-corporativo .dashboard-corporativo .dashboard-mini-card .panel-heading {
+    background: #eff6ff;
+    border-bottom: 1px solid #dbeafe;
+}
+
+.theme-corporativo .dashboard-corporativo .dashboard-mini-card .panel-body {
+    padding: 16px;
+}
+
+.theme-corporativo .dashboard-corporativo .dashboard-monto {
+    color: #1e3a8a;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.theme-corporativo .dashboard-corporativo .dashboard-chart-panel {
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+}
+
+.theme-corporativo .dashboard-corporativo .dashboard-chart-panel .panel-heading {
+    background: #eff6ff;
+    border-bottom: 1px solid #dbeafe;
+}
+
+.theme-corporativo .dashboard-corporativo .row {
+    margin-bottom: 12px;
+}
+
+.theme-corporativo .dashboard-corporativo .panel-heading strong {
+    letter-spacing: 0.2px;
+}
+
+.theme-corporativo .dashboard-corporativo canvas {
+    max-height: 320px;
+}
+
+.theme-corporativo .dashboard-corporativo .dashboard-kpi .huge {
+    font-size: 34px;
+    line-height: 1.1;
+    font-weight: 700;
+}
+
+.theme-corporativo .dashboard-corporativo .dashboard-kpi .panel-heading {
+    padding: 18px;
+}
+
+@media (max-width: 991px) {
+    .theme-corporativo .dashboard-corporativo .dashboard-monto {
+        font-size: 22px;
+    }
+
+    .theme-corporativo .dashboard-corporativo .dashboard-kpi .huge {
+        font-size: 30px;
+    }
+}
+
+@media (max-width: 767px) {
+    .theme-corporativo #page-wrapper {
+        padding: 12px 10px 18px;
+    }
+
+    .theme-corporativo .dashboard-corporativo .panel-heading,
+    .theme-corporativo .dashboard-corporativo .panel-body {
+        padding: 12px;
+    }
+
+    .theme-corporativo .dashboard-corporativo .dashboard-kpi .huge {
+        font-size: 26px;
+    }
+
+    .theme-corporativo .dashboard-corporativo .dashboard-monto {
+        font-size: 20px;
+    }
+}

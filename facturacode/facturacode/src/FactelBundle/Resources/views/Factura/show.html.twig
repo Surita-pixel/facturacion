@@ -1,0 +1,929 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+{% block css %}
+    <style>
+        #snackbar {
+        visibility: hidden;
+        min-width: 250px;
+        margin-left: -125px;
+        background-color: #dff0d8;
+        color: #3c763d;
+        text-align: center;
+        border-radius: 2px;
+        padding: 16px;
+        position: fixed;
+        z-index: 1;
+        left: 80%;
+        bottom: 20px;
+        font-size: 17px;
+        }
+
+        #snackbar.show {
+        visibility: visible;
+        -webkit-animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        @-webkit-keyframes fadein {
+        from {bottom: 0; opacity: 0;} 
+        to {bottom: 30px; opacity: 1;}
+        }
+
+        @keyframes fadein {
+        from {bottom: 0; opacity: 0;}
+        to {bottom: 30px; opacity: 1;}
+        }
+
+        @-webkit-keyframes fadeout {
+        from {bottom: 30px; opacity: 1;} 
+        to {bottom: 0; opacity: 0;}
+        }
+
+        @keyframes fadeout {
+        from {bottom: 30px; opacity: 1;}
+        to {bottom: 0; opacity: 0;}
+        }
+        .creadafactura{
+            color: #107acc
+        }
+    </style>
+{% endblock %}
+{% block panel_title %}
+
+    <i class="fa fa-bar-chart-o fa-fw"></i>Factura <strong>Nro: {{entity.establecimiento.codigo}}-{{entity.ptoEmision.codigo}}-{{entity.secuencial}}</strong>
+    <div class="pull-right">
+        <div class="btn-group">
+            <button class="btn btn-info btn-xs dropdown-toggle"
+                    type="button" data-toggle="dropdown">
+                <i class="fa fa-list"></i>
+                Acciones <span class="caret"></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-right" role="menu">
+                <li><a href="{{ path('factura_new') }}"><i class="fa fa-plus-circle"></i> Nueva</a></li>
+                    {% if entity.estado == 'CREADA' or entity.estado == 'DEVUELTA' or entity.estado == 'NO AUTORIZADO' or entity.estado == 'PROCESANDOSE'%}
+                        
+                        {% if tienecredito == false %}
+                            <li><a href="{{ path('factura_edit',{ 'id': entity.id }) }}"><i class="fa fa-pencil-square-o"></i> Editar</a></li>
+                        {% endif %}
+                        
+                    {% endif %}
+                <li><a href="{{ path('factura') }}"><i class="fa fa-list"></i> Facturas</a></li>
+                <li class="divider"></li>
+                    {% if entity.estado != 'AUTORIZADO' and entity.estado != 'ANULADA'%}
+                    <li><a href="{{ path('factura_procesar',{ 'id': entity.id }) }}"><i class="fa fa-paper-plane"></i> Enviar SRI</a></li>
+                    {% endif %}
+                    {% if entity.estado == 'AUTORIZADO'%}        
+                    <li><a href="{{ path('factura_descargar',{ 'id': entity.id , 'type': "pdf"}) }}"><i class="fa fa-file-pdf-o"></i> Descargar PDF</a></li>
+                    <li><a href="{{ path('factura_descargar',{ 'id': entity.id , 'type': "zip"}) }}"><i class="fa fa-file-archive-o"></i> Descargar PDF y XML</a></li>
+
+                    <li><a href="#send-email" data-toggle="modal"><i class="fa fa-send"></i> Reenviar Email</a></li>
+                    {% endif %}
+<!--                     <li><a href="{#{ path('factura_clonar',{ 'id': entity.id }) }#}"><i class="fa fa-copy"></i> Duplicar Factura</a></li> -->
+                    {% if entity.estado != 'ANULADA'%}
+                    <li class="divider"></li>
+                    <li><a href="{{ path('factura_anular',{ 'id': entity.id }) }}"><i class="fa fa-times-circle"></i> Anular Factura</a></li>  
+                    {% endif %}
+                    {% if entity.estado  != 'AUTORIZADO'%}
+                    <li class="divider"></li>
+                    <li><a href="{{ path('factura_eliminar',{ 'id': entity.id }) }}"><i class="glyphicon glyphicon-trash"></i> Eliminar Factura</a></li>  
+                    {% endif %}
+                    <li class="divider"></li>
+                        <li><a href="{{ path('generar_ticket',{ 'id': entity.id }) }}" target="_blank"><i class="glyphicon glyphicon-print" ></i> Generar Ticket</a></li>
+                    <li>
+                        {#<a href="{{asset('recursos/ticket2/exTicketCC.php')}}?id_factura={{entity.id}}" target="_blank"><i class="glyphicon glyphicon-print" ></i> Generar Ticket 2</a>#}
+                    </li>
+
+            </ul>
+        </div>
+
+    </div>
+        <div class="pull-right" style="position:relaitve;margin-right:10px">
+        <div class="btn-group">
+            <button class="btn btn-primary btn-xs dropdown-toggle"
+                    type="button" data-toggle="dropdown">
+                <i class="fa fa-archive"></i>
+                Pagos <span class="caret"></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-right" role="menu">
+                <li><a onclick="abrirverpagos()"><i class="fa fa-eye"></i> Ver Pagos</a></li>
+                <li class="divider"></li>
+                <li><a type="button" data-toggle="modal" data-target="#exampleModalLong"><i class="fa fa-archive"></i> Agregar Pago</a></li>
+            </ul>
+        </div>
+
+    </div>
+{% endblock %}
+{% block content %}
+    <div class="container-fluid factura">
+        {% for flashMessage in app.session.flashbag.get('notice') %}
+            <div class="col-sm-12 alert alert-danger alert-dismissable">
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+                <h4><strong>Ha ocurrido un error!</strong></h4>
+                <p>{{ flashMessage }}</p>
+            </div>
+        {% endfor %}
+        {% for flashMessage in app.session.flashbag.get('confirm') %}
+            <div class="col-sm-12 alert alert-success alert-dismissable">
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+                <p>{{ flashMessage }}</p>
+            </div>
+        {% endfor %}
+  <!-- Modal -->
+        <div class="modal fade" id="verpagos" role="dialog">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        <h4 class="modal-title">Pagos Realizados</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="table-responsive">
+                            <table id="table_pagosrealizados" class="display table table-striped table-bordered" style="width:110%">
+                                <thead>
+                                    <tr>
+                                        <th>FECHA</th>
+                                        <th>MEDIO DE PAGO</th>
+                                        <th>VALOR</th>
+                                        <th>REFERENCIA</th>
+                                        <th>#AUTORIZACIÓN</th>
+                                        <th>#RETENCIÓN</th>
+                                        <th style="padding: 5px;">Opciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Modal -->
+        <div class="modal fade" id="exampleModalLong" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+                        <button type="button" class="close" 
+                                        data-dismiss="modal">
+                            <span aria-hidden="true">&times;</span>
+                            <span class="sr-only">Close</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form role="form" method="POST" id="fvalida" name="fvalida">
+                            <div class="form-group">
+                                <label class="col-form-label" for="fecha">Fecha de Pago:</label>
+                                <input class="form-control" name="fecha" type="date" id="fecha" >
+                                <p style="color:red" id="mensajefecha"></p>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-form-label" for="saldo">Saldo Pendiente:</label>
+                                <input class="form-control" id="saldo" name="saldo" readonly="" type="text" value="{{pago.ultimosaldo | default(entity.valorTotal)}}">
+                            </div>
+                            <div class="form-group">
+                                <label class="col-form-label" for="abono">Valor a pagar:</label>
+                                <input class="form-control" name="abono" id="abono" type="text" value="0">
+                                <p style="color:red" id="mensajeabono"></p>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-form-label" for="ultimo_saldo">Nuevo saldo:</label>
+                                <input class="form-control" id="ultimo_saldo" name="ultimo_saldo" readonly="" type="text" value="{{pago.ultimosaldo | default(entity.valorTotal)}}">
+                            </div>
+                            <div class="form-group">
+                                <label class="col-form-label" for="fechavence">Fecha Vence Cr&eacute;dito:</label>
+                                <input class="form-control" name="fechavence" type="date" id="fechavence" >
+                                <p style="color:red" id="mensajefechavence"></p>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-form-label" for="medio_pago">Medio de Pago:</label>
+                                <select class="form-control select2" id="medio_pago" name="medio_pago">
+                                    <option value="SIN UTILIZACION DEL SISTEMA FINANCIERO">SIN UTILIZACION DEL SISTEMA FINANCIERO</option>
+                                    <option value="COMPENSACIÓN DE DEUDAS">COMPENSACIÓN DE DEUDAS</option>
+                                    <option value="TARJETA DE DÉBITO">TARJETA DE DÉBITO</option>
+                                    <option value="DINERO ELECTRÓNICO">DINERO ELECTRÓNICO</option>
+                                    <option value="TARJETA PREPAGO">TARJETA PREPAGO</option>
+                                    <option value="TARJETA DE CRÉDITO">TARJETA DE CRÉDITO</option>
+                                    <option value="OTROS CON UTILIZACION DEL SISTEMA FINANCIERO">OTROS CON UTILIZACION DEL SISTEMA FINANCIERO</option>
+                                    <option value="ENDOSO DE TÍTULOS">ENDOSO DE TÍTULOS</option>
+                                    <option value="0" selected>Seleccione una opci&oacute;n</option>
+                                </select>
+                                <p style="color:red" id="mensajemedio_pago"></p>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-form-label" for="referencia">Número de Referencia (Opcional):</label>
+                                <input class="form-control" id="referencia" name="referencia" type="text" value="">
+                            </div>
+                            <div class="form-group">
+                                <label class="col-form-label" for="numero_autorizacion">Número de autorización (Opcional):</label>
+                                <input class="form-control" id="numero_autorizacion" name="numero_autorizacion" type="text" value="{{entity.establecimiento.codigo}}-{{entity.ptoEmision.codigo}}-{{entity.secuencial}}" readonly="">
+                            </div>
+                            <div class="form-group">
+                                <label class="col-form-label" for="num_retencion">Número de Retención (Opcional):</label>
+                                <input class="form-control" id="num_retencion" name="num_retencion" type="text" value="">
+                            </div>
+                            <input type="submit" class="hidden"></input>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
+                        <button type="button" class="btn btn-primary" id="guardarpago" onclick="valida_envia()">Guardar Pago</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Modal -->
+        <div class="modal fade" id="verpagosedit" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+                        <button type="button" class="close" 
+                                        data-dismiss="modal">
+                            <span aria-hidden="true">&times;</span>
+                            <span class="sr-only">Close</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form role="form" method="POST" id="fvalidaedit" name="fvalidaedit">
+                            <input type="hidden" id="idpagoedit" name="idpagoedit">
+                            <div class="form-group">
+                                <label class="col-form-label" for="fechaedit">Fecha de Pago:</label>
+                                <input class="form-control" name="fechaedit" type="date" id="fechaedit">
+                                <p style="color:red" id="mensajefechaedit"></p>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-form-label" for="saldoedit">Saldo Pendiente:</label>
+                                <input class="form-control" id="saldoedit" name="saldoedit" readonly="" type="text" value="">
+                            </div>
+                            <div class="form-group">
+                                <label class="col-form-label" for="abonoedit">Valor a pagar:</label>
+                                <input class="form-control" name="abonoedit" id="abonoedit" readonly="" type="text" value="0">
+                                <p style="color:red" id="mensajeabonoedit"></p>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-form-label" for="ultimo_saldoedit">Nuevo saldo:</label>
+                                <input class="form-control" id="ultimo_saldoedit" name="ultimo_saldoedit" readonly="" type="text" value="">
+                            </div>
+                            <div class="form-group">
+                                <label class="col-form-label" for="fechavenceedit">Fecha Vence Cr&eacute;dito:</label>
+                                <input class="form-control" name="fechavenceedit" type="date" id="fechavenceedit">
+                                <p style="color:red" id="mensajefechavenceedit"></p>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-form-label" for="medio_pagoedit">Medio de Pago:</label>
+                                <select class="form-control select2" id="medio_pagoedit" name="medio_pagoedit">
+                                    <option value="SIN UTILIZACION DEL SISTEMA FINANCIERO">SIN UTILIZACION DEL SISTEMA FINANCIERO</option>
+                                    <option value="COMPENSACIÓN DE DEUDAS">COMPENSACIÓN DE DEUDAS</option>
+                                    <option value="TARJETA DE DÉBITO">TARJETA DE DÉBITO</option>
+                                    <option value="DINERO ELECTRÓNICO">DINERO ELECTRÓNICO</option>
+                                    <option value="TARJETA PREPAGO">TARJETA PREPAGO</option>
+                                    <option value="TARJETA DE CRÉDITO">TARJETA DE CRÉDITO</option>
+                                    <option value="OTROS CON UTILIZACION DEL SISTEMA FINANCIERO">OTROS CON UTILIZACION DEL SISTEMA FINANCIERO</option>
+                                    <option value="ENDOSO DE TÍTULOS">ENDOSO DE TÍTULOS</option>
+                                    <option value="0" selected>Seleccione una opci&oacute;n</option>
+                                </select>
+                                <p style="color:red" id="mensajemedio_pagoedit"></p>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-form-label" for="referenciaedit">Número de Referencia (Opcional):</label>
+                                <input class="form-control" id="referenciaedit" name="referenciaedit" type="text" value="">
+                            </div>
+                            <div class="form-group">
+                                <label class="col-form-label" for="numero_autorizacionedit">Número de autorización (Opcional):</label>
+                                <input class="form-control" id="numero_autorizacionedit" name="numero_autorizacionedit" type="text" value="" readonly="">
+                            </div>
+                            <div class="form-group">
+                                <label class="col-form-label" for="num_retencionedit">Número de Retención (Opcional):</label>
+                                <input class="form-control" id="num_retencionedit" name="num_retencionedit" type="text" value="">
+                            </div>
+                            <input type="submit" class="hidden"></input>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
+                        <button type="button" class="btn btn-primary" id="guardarpagoedit" onclick="valida_enviaedit()">Guardar Pago</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="send-email" tabindex="-1" role="dialog" 
+             aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+                        <button type="button" class="close" 
+                                data-dismiss="modal">
+                            <span aria-hidden="true">&times;</span>
+                            <span class="sr-only">Close</span>
+                        </button>
+                        <h4 class="modal-title" id="myModalLabel">
+                            Enviar Email
+                        </h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="col-sm-12 alert alert-info">
+                            <p>Ingrese el email al cual desea enviar el documento. Para mas de un email separarlo por coma (,) ejemplo: email1@gmail.com,email2@gmail.com</p>
+                        </div>
+                        <form role="form" method="POST" action="{{ path('factura_enviar_email',{ 'id': entity.id }) }}" id="formEmail">
+                            <div class="form-group">
+                                <label for="Email">Email</label>
+                                <input type="text" class="form-control"
+                                       name="email" id="email" placeholder="Email separados por coma"/>
+                            </div>
+                            <button id="send" type="submit" class="btn btn-default">Enviar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% if tienecredito %}
+            <div class="col-sm-12 alert alert-danger alert-dismissable">
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        <h4>
+                            <strong>ADVERTENCIA!</strong>
+                        </h4>
+                        <p>La Factura no puede ser editada, Actualmente tiene un CR&Eacute;DITO  Activo</p>
+                    </div>
+        {% endif %}
+        {% if entity.mensajes | length >0  and entity.estado != "AUTORIZADO" %}
+            <div class="col-sm-12 alert alert-danger alert-dismissable">
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+                <h5><strong>Errores ocurrido durante el proceso de envio al SRI!</strong></h5>
+                {% for item in entity.mensajes %}
+                    <p>{{item.mensaje}}</p>
+                    <p>{{item.informacionAdicional}}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <fieldset class="border col-sm-12" style="display:none">
+            <legend class="border">Emisor</legend>
+            <div class="control-group" id="emisor">
+                <div class="col-sm-12"><p class="text-center"><strong>Ruc:</strong> {{entity.emisor.ruc}}</p></div>
+                <div class="col-sm-12 col-md-6"><strong>Raz&oacute;n Social:</strong> {{entity.emisor.razonSocial}}</div>
+                <div class="col-sm-12 col-md-6"><strong>Nombre Comercial:</strong> {%if entity.establecimiento.nombreComercial%}{{entity.establecimiento.nombreComercial}}{%else%}{{entity.emisor.nombreComercial}}{%endif%}</div>
+                <div class="col-sm-12 col-md-6"><strong>Contribuyente Especial:</strong> {{entity.emisor.contribuyenteEspecial}}</div>
+                <div class="col-sm-12 col-md-6"><strong>Obligado Contabilidad:</strong> {{entity.emisor.obligadoContabilidad}}</div>
+                <div class="col-sm-12 col-md-6"><strong>Direcci&oacute;n Matriz:</strong> {{entity.emisor.direccionMatriz}}</div>
+                <div class="col-sm-12 col-md-6"><strong>Direcci&oacute;n Establecimiento:</strong> {{entity.establecimiento.direccion}}</div>
+            </div>
+        </fieldset>
+
+        <fieldset class="border  col-sm-12 ">
+            <legend class="border">Comprobante</legend>
+            <div class="control-group" id="comprobante">
+                <div class="col-sm-12 col-md-6"><strong>Estado: </strong><strong><span class="{%if entity.estado == 'CREADA'%}creadafactura{%elseif entity.estado == 'AUTORIZADO'%}autorizada{%else%} error {%endif%}">{{entity.estado}}</span></strong></div>
+                <div class="col-sm-12 col-md-9"><strong>N&uacute;mero Autorizaci&oacute;n:</strong> {{entity.numeroAutorizacion}}</div>
+                <div class="col-sm-12 col-md-6"><strong>Ambiente:</strong> {% if entity.ambiente == 1%} Pruebas {% else %} Producci&oacute;n {% endif %}</div>
+                <div class="col-sm-12 col-md-6"><strong>Tipo Emisi&oacute;n:</strong> {% if entity.tipoEmision == 1%} Emisi&oacute;n Normal {% else %} Emisi&oacute;n por Indisponibilidad del Sistema {% endif %}</div>
+                <div class="col-sm-12 col-md-6"><strong>Fecha Emisi&oacute;n:</strong>{{entity.fechaEmision |date('d/m/Y')}}</div>
+
+                {% if entity.fechaEmision is iterable %}
+                    <div class="col-sm-12 col-md-6">
+                        <strong>Fecha Vence:</strong>{{ entity.fechavence|date('d/m/Y H:i:s') }}
+                    </div>
+                {% else %}
+                    <div class="col-sm-12 col-md-6">
+                        <strong>Fecha Vence:</strong>
+                    </div>
+                {% endif %}
+                <div class="col-sm-12 col-lg-12">
+                    <div> <label class="control-label">Forma Pago: </label> {{entity.formaPagoStr}}</div>
+                    {%if entity.plazo %}
+                        <div> <label class="control-label">Plazo: </label> {{entity.plazo}} Dias</div>
+                    {% endif%}
+                </div>
+                <div class="col-sm-12"><p class="text-center"><strong>Clave Acceso</strong></p></div>
+                <div class="col-sm-12 claveAcceso"><p class="text-center" >{{entity.claveAcceso}}</p></div>
+
+            </div>
+        </fieldset>
+
+        <fieldset class="border col-sm-12">
+
+            <legend class="border">Cliente</legend>
+
+            <div class="form-group">
+                <input type="text" id="id" class="form-control hidden" name="id">
+                <div class="col-md-6">
+                    <strong>Nombre: </strong>{{entity.cliente.nombre}}
+                </div>
+                <div class="col-md-6">
+                    <strong>Celular: </strong>{{entity.cliente.celular}}
+                </div>
+                <div class="col-md-6">
+                    <strong>Email: </strong>{{entity.cliente.correoElectronico}}
+                </div>
+                <div class="col-md-6">
+                    <strong>Identificaci&oacute;n: </strong>{{entity.cliente.identificacion}}
+                </div>
+                <div class="col-md-6">
+                    <strong>Direcci&oacute;n: </strong>{{entity.cliente.direccion}}
+                </div>
+            </div>
+        </fieldset>
+        <legend class="border">Productos</legend>
+        <div class="dataTable_wrapper table-responsive col-lg-12">  
+            <table class="table table-striped table-bordered table-hover" id="productos">
+                <thead>
+                <thead>
+                    <tr>
+                        <th >Cantidad</th>
+                        <th>C&oacute;digo</th>
+                        <th>Descripci&oacute;n</th>
+                        <th>Precio</th>
+                        <th>Descuento</th>
+                        <th>Total</th>
+                        <th>ICE</th>
+                        <th>IRBPNR</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in entity.facturasHasProducto%}
+                        <tr>
+                            <td>{{item.cantidad}}</td>
+                            <td>{{item.codigoProducto}}</td>
+                            <td>{{item.nombre}}</td>
+                            <td>{{item.precioUnitario}}</td>
+                            <td>{{item.descuento}}</td>
+                            <td>{{item.valorTotal}}</td>
+                            {% set ice = "0.00" %}
+                            {% set irbpnr = "0.00" %}
+                            {% for impuesto in item.impuestos %}
+                                {% if impuesto.codigo == "3" %}
+                                    {% set ice = impuesto.valor %}
+                                {% endif %}
+
+                                {% if impuesto.codigo == "5" %}
+                                    {% set irbpnr = impuesto.valor %}
+                                {% endif %}
+                            {% endfor %}
+                            <td>{{ ice }}</td>
+                            <td>{{ irbpnr }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if entity.reembolsos | length > 0 %}
+            <legend class="border">Reembolsos</legend>
+            <div class="dataTable_wrapper table-responsive col-lg-12">  
+                <table class="table table-striped table-bordered table-hover" id="reembolsos">
+                    <thead>
+                    <thead>
+                        <tr>
+                            <th >Tipo Proveedor</th>
+                            <th>Identificación</th>
+                            <th>Estb.</th>
+                            <th>Pto</th>
+                            <th>Secuencial</th>
+                            <th>Fecha</th>
+                            <th>Número Autorización</th>
+                            <th>Base 0%</th>
+                            <th>Base {% if tarifafactura == 0 %} {{impuestoiva.nombre}} {% else %} IVA {{tarifafactura}} % {% endif %}</th>
+                            <th>IVA</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in entity.reembolsos%}
+                            {% set impuestoReembolso = item.impuestoReembolso %}
+                            {%set baseImponibleReembolso = item.baseImponibleReembolso %}
+                            {%set baseImponibleSinIvaReembolso = item.baseImponibleSinIvaReembolso %}
+                            <tr>
+                                <td>{%if item.tipoProveedorReembolso == '01'%} PERSONA NATURAL {%else%} SOCIEDAD {%endif%}</td>
+                                <td>{{item.identificacionProveedorReembolso}}</td>
+                                <td>{{item.estabDocReembolso}}</td>
+                                <td>{{item.ptoEmiDocReembolso}}</td>
+                                <td>{{item.secuencialDocReembolso}}</td>
+                                <td>{{item.fechaEmisionDocReembolso |date('d/m/Y') }}</td>
+                                <td>{{item.numeroautorizacionDocReemb}}</td>
+                                <td>{{item.baseImponibleSinIvaReembolso}}</td>
+                                <td>{{item.baseImponibleReembolso}}</td>
+                                <td>{{item.impuestoReembolso}}</td>
+                                <td>{{(impuestoReembolso + baseImponibleReembolso + baseImponibleSinIvaReembolso) |round(2)}}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {%endif%}
+    </div>
+
+         <div class="col-xs-12 col-sm-12 col-md-8">
+            <div class="col-md-12">
+                <label class="control-label">Observaci&oacute;n</label>
+                <input type="text" id="observacion"  class="form-control" name="observacion" value="{{entity.observacion}}" readonly> 
+            </div>
+        </div>
+
+    <div class="col-xs-12 col-sm-12 col-md-4 col-md-offset-8">
+
+        <div class="col-xs-10 col-sm-8 text-right">SubTotal Sin Impuesto</div> 
+        <div class="col-xs-2 col-sm-4">
+            <p class="text-left" >{{entity.totalSinImpuestos}}</p>
+        </div>
+        {#<div class="col-xs-10 col-sm-8 text-right">Sub Total {% if tarifafactura == 0 %} {{impuestoiva.nombre}} {% else %} IVA {{tarifafactura}} % {% endif %}</div>
+        <div class="col-xs-2 col-sm-4">
+            <p class="text-left">{{entity.subtotal12}}</p>
+        </div>
+        <div class="col-xs-10 col-sm-8 text-right">Sub Total 0%</div>
+        <div class="col-xs-2 col-sm-4">
+            <p class="text-left">{{entity.subtotal0}}</p>
+        </div>#}
+        {% for key,value in subtotalmostrar %}
+            {% if value != 0 %}
+                <div class="col-xs-10 col-sm-8 text-right">Sub Total {{key}}%</div>
+                <div class="col-xs-2 col-sm-4">
+                    <p class="text-left">{{"%0.2f"|format(value)}}</p>
+                </div>
+            {% endif %}
+        {% endfor %}
+        
+        
+        <div class="col-xs-10 col-sm-8 text-right">Descuento</div>
+        <div class="col-xs-2 col-sm-4">
+            <p class="text-left">{{entity.totalDescuento}}</p>
+        </div>
+        <div class="col-xs-10 col-sm-8 text-right">Valor ICE</div>
+        <div class="col-xs-2 col-sm-4">
+            <p class="text-left">{{entity.valorICE}}</p>
+        </div>
+        <div class="col-xs-10 col-sm-8 text-right">Valor IRBPNR</div>
+        <div class="col-xs-2 col-sm-4">
+            <p class="text-left">{{entity.valorIRBPNR}}</p>
+        </div>
+        {% for key,value in ivamostrar %}
+            {% if value != 0 %}
+                <div class="col-xs-10 col-sm-8 text-right">IVA {{key}}%</div>
+                <div class="col-xs-2 col-sm-4">
+                    <p class="text-left">{{"%0.2f"|format(value)}}</p>
+                </div>
+            {% endif %}
+        {% endfor %}
+        
+        <div class="col-xs-10 col-sm-8 text-right">VALOR TOTAL</div>
+        <div class="col-xs-2 col-sm-4">
+            <p class="text-left" id="valorTotal">{{entity.valorTotal}}</p>
+        </div>
+    </div>
+    {%if entity.totalSubsidio > 0 %}
+        <div class="col-xs-12 col-sm-12 col-md-4 col-md-offset-8" style="margin-top: 20px" id="subsidio">
+            <div class="col-xs-10 col-sm-8 text-right">VALOR TOTAL SIN SUBSIDIO</div> 
+            <div class="col-xs-2 col-sm-4">
+                <p class="" id="totalSinSubsidio">{{entity.totalSinSubsidio}}</p>
+            </div>
+            <div class="col-xs-10 col-sm-8 text-right">AHORRO POR SUBSIDIO</div>
+            <div class="col-xs-2 col-sm-4">
+                <p class="text-left" id="ahorroSubsidio">{{entity.totalSubsidio}}</p>
+            </div>
+        </div> 
+    {% endif %}
+    <div id="snackbar">    
+        <div class="toast-header">
+            <strong class="mr-auto">Notificaci&oacute;n</strong>
+            {#<small>11 mins ago</small>#}
+            <button type="button" class="ml-2 mb-1 close" data-dismiss="toast" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="toast-body">
+                El Pago se ah Registrado Correctamente
+        </div>
+        <!--<div class="alert alert-success" role="alert">
+            <h4 class="alert-heading">Well done!</h4>
+            <p>Aww yeah, you successfully read this important alert message. This example text is going to run a bit longer so that you can see how spacing within an alert works with this kind of content.</p>
+            <hr>
+            <p class="mb-0">Whenever you need to, be sure to use margin utilities to keep things nice and tidy.</p>
+        </div>-->
+    </div>
+{% endblock %}
+{% block javascript %}
+    <script>
+        $('#send').click(function () {
+            $('#send-email').modal('toggle');
+        });
+        $(document).ready(function() {
+            Calcularformapago();
+        });
+        function Calcularformapago(){
+            var total = 0;
+            var totalefectivo = 0;
+            var totalcheque = 0;
+            var totaltransferencia = 0;
+            var totaldeposito = 0;
+            var totaltarjetacredito = 0;
+            var totalretencioniva = 0;
+            var totalretencionfte = 0;
+            // Recorremos cada fila de la tabla
+            $('#informacionAdicional tbody tr').each(function() {
+                var tipoPago = $(this).find('td:eq(0)').text();
+                var valor = parseFloat($(this).find('td:eq(1)').text());
+                // Dependiendo del tipo de pago seleccionado, sumamos el valor correspondiente
+                switch(tipoPago) {
+                    case 'Efectivo': // Efectivo
+                        totalefectivo += valor;
+                        break;
+                    case 'Cheque': // Cheque
+                        totalcheque += valor;
+                        break;
+                    case 'Transferencia': // Transferencia
+                        totaltransferencia += valor;
+                        break;
+                    case 'Deposito': // Deposito
+                        totaldeposito += valor;
+                        break;
+                    case 'Credito': // Tarjeta Credito
+                        totaltarjetacredito += valor;
+                        break;
+                    case 'Retencion IVA': // Retencion IVA
+                        totalretencioniva += valor;
+                        break;
+                    case 'Retencion FTE': // Retencion FTE
+                        totalretencionfte += valor;
+                        break;
+                        // Agrega los casos para los otros tipos de pago si es necesario
+                    }
+            });
+            total = totalefectivo+totalcheque+totaltransferencia+totaldeposito+totaltarjetacredito+totalretencioniva+totalretencionfte;
+            $("#efectivo").text(totalefectivo.toFixed(2));
+            $("#cheque").text(totalcheque.toFixed(2));
+            $("#transferencia").text(totaltransferencia.toFixed(2));
+            $("#deposito").text(totaldeposito.toFixed(2));
+            $("#tarjetacredito").text(totaltarjetacredito.toFixed(2));
+            $("#retencioniva").text(totalretencioniva.toFixed(2));
+            $("#retencionfte").text(totalretencionfte.toFixed(2));
+            $("#valorTotalpagos").text(total.toFixed(2));
+        }
+        $( document ).ready(function() {
+
+            var now = new Date();
+
+            var day = ("0" + now.getDate()).slice(-2);
+            var month = ("0" + (now.getMonth() + 1)).slice(-2);
+
+            var today = now.getFullYear()+"-"+(month)+"-"+(day) ;
+            $("#fecha").val(today);
+        });
+        $('#abono').on('input', function () { 
+            this.value = this.value.replace(/[^0-9.]/g,'');
+        });
+        $('#abono').keyup(function () {
+            
+            abono = parseFloat(this.value);
+            if(isNaN(abono)){
+                abono = 0;
+            }
+            pendiente = parseFloat($('#saldo').val());
+            if(saldo = 0){
+                //$('#mensajeabono').text('el abono excede el total del Saldo de la Factura');
+                $("#guardarpago").prop('disabled', true);
+            }else{
+                //$('#mensajeabono').text('');
+                $("#guardarpago").prop('disabled', false);
+            }
+            if(abono > pendiente){
+                $('#mensajeabono').text('el abono excede el total del Saldo de la Factura');
+                $("#guardarpago").prop('disabled', true);
+            }else{
+                $('#mensajeabono').text('');
+                $("#guardarpago").prop('disabled', false);
+            }
+
+            total = parseFloat(pendiente - abono);
+            $('#ultimo_saldo').val(total.toFixed(2));
+            //console.log(pendiente.toFixed(2),total);//ultimosaldo
+            
+        });
+        $('#abonoedit').keyup(function () {
+            
+            abono = parseFloat(this.value);
+            if(isNaN(abono)){
+                abono = 0;
+            }
+            pendiente = parseFloat($('#saldoedit').val());
+            if(saldo = 0){
+                //$('#mensajeabono').text('el abono excede el total del Saldo de la Factura');
+                $("#guardarpagoedit").prop('disabled', true);
+            }else{
+                //$('#mensajeabono').text('');
+                $("#guardarpagoedit").prop('disabled', false);
+            }
+            if(abono > pendiente){
+                $('#mensajeabonoedit').text('el abono excede el total del Saldo de la Factura');
+                $("#guardarpagoedit").prop('disabled', true);
+            }else{
+                $('#mensajeabonoedit').text('');
+                $("#guardarpagoedit").prop('disabled', false);
+            }
+
+            total = parseFloat(pendiente - abono);
+            $('#ultimo_saldoedit').val(total.toFixed(2));
+            //console.log(pendiente.toFixed(2),total);//ultimosaldo
+            
+        });
+        function myFunction() {
+            var x = document.getElementById("snackbar");
+            x.className = "show";
+            setTimeout(function(){ x.className = x.className.replace("show", ""); }, 6000);
+        }
+
+        function valida_envia(){
+            //alert('entraaca')
+            //valido el nombre
+            if (document.fvalida.fecha.value.length == 0){
+                $('#mensajefecha').text('Digite la Fecha');
+                document.fvalida.fecha.focus()
+                return 0;
+            }else{
+                $('#mensajefecha').text('');
+            }
+            if (document.fvalida.fechavence.value.length == 0){
+                $('#mensajefechavence').text('Digite la Fecha Vence Credito');
+                document.fvalida.fecha.focus()
+                return 0;
+            }else{
+                $('#mensajefechavence').text('');
+            }
+            if (document.fvalida.medio_pago.value == 0){
+                $('#mensajemedio_pago').text('Seleccione un metodo de Pago');
+                    document.fvalida.medio_pago.focus();
+                    return 0;
+            }else{
+                $('#mensajemedio_pago').text('');
+            }
+            
+            //alert("Muchas gracias por enviar el formulario");
+            //document.fvalida.submit();
+            console.log('formulariolleo');
+
+            var fecha = $('#fecha').val();
+            var fechavence = $('#fecha').val();
+            var saldo = $('#saldo').val();
+            var abono = $('#abono').val();
+            var ultimo_saldo = $('#ultimo_saldo').val();
+            var medio_pago = $('#medio_pago').val();
+            var referencia = $('#referencia').val();
+            var numero_autorizacion = $('#numero_autorizacion').val();
+            var num_retencion = $('#num_retencion').val();
+            var idfactura = '{{entity.id}}';
+            $.ajax({
+                url: '{{path('agregarnuevopago')}}',
+                type: 'post',
+                data: {idfactura:idfactura, fecha:fecha, fechavence:fechavence, saldo:saldo, abono:abono, ultimo_saldo:ultimo_saldo, medio_pago:medio_pago, referencia:referencia, numero_autorizacion:numero_autorizacion, num_retencion:num_retencion},
+                success: function(data) {
+                    console.log(data.estado)
+                    $('#exampleModalLong').modal('toggle');
+                    myFunction();
+                    location.reload();
+                }
+            });
+        }
+
+        function valida_enviaedit(){
+            //alert('entraaca')
+            //valido el nombre
+            if (document.fvalidaedit.fechaedit.value.length == 0){
+                $('#mensajefechaedit').text('Digite la Fecha');
+                document.fvalidaedit.fechaedit.focus()
+                return 0;
+            }else{
+                $('#mensajefechaedit').text('');
+            }
+            if (document.fvalidaedit.fechavenceedit.value.length == 0){
+                $('#mensajefechavenceedit').text('Digite la Fecha Vence Credito');
+                document.fvalidaedit.fechavenceedit.focus()
+                return 0;
+            }else{
+                $('#mensajefechavenceedit').text('');
+            }
+            if (document.fvalidaedit.medio_pagoedit.value == 0){
+                $('#mensajemedio_pagoedit').text('Seleccione un metodo de Pago');
+                    document.fvalidaedit.medio_pagoedit.focus();
+                    return 0;
+            }else{
+                $('#mensajemedio_pagoedit').text('');
+            }
+            
+            //alert("Muchas gracias por enviar el formulario");
+            //document.fvalida.submit();
+            console.log('formulariolleo');
+
+            var fecha = $('#fechaedit').val();
+            var fechavence = $('#fechavenceedit').val();
+            var saldo = $('#saldoedit').val();
+            var abono = $('#abonoedit').val();
+            var ultimo_saldo = $('#ultimo_saldoedit').val();
+            var medio_pago = $('#medio_pagoedit').val();
+            var referencia = $('#referenciaedit').val();
+            var numero_autorizacion = $('#numero_autorizacionedit').val();
+            var num_retencion = $('#num_retencionedit').val();
+            var idpago = $('#idpagoedit').val();
+            //alert(idpago)
+            $.ajax({
+                url: '{{path('editarpago')}}',
+                type: 'post',
+                data: {idpago:idpago, fecha:fecha, fechavence:fechavence, saldo:saldo, abono:abono, ultimo_saldo:ultimo_saldo, medio_pago:medio_pago, referencia:referencia, numero_autorizacion:numero_autorizacion, num_retencion:num_retencion},
+                success: function(data) {
+                    console.log(data.estado)
+                    $('#verpagosedit').modal('toggle');
+                    $('#verpagos').modal('toggle');
+                    //$("#verpagosedit").modal("show");
+                    myFunction();
+                    //location.reload();
+                }
+            });
+        }
+        function abrirverpagos(){
+            $('#table_pagosrealizados > tbody').empty();
+            id = '{{entity.id}}';
+            $.ajax({
+                url: "{{ path('buscar_pagosfactura') }}",
+                context: document.body,
+                method:'POST',
+                data: { id: id}
+            }).done(function(response) {
+                if (response.length === 0) {
+                    $('#table_pagosrealizados > tbody:last').append('<tr>'
+                                +'<td align="center" colspan="7"><strong>SIN PAGOS REALIZADOS</strong></td>'
+                            +'</tr>');  
+                }else{
+                    total = 0;
+                    arr = jQuery.map( response, function( n, i ) {                                    
+                        if(i != null){
+                                $('#table_pagosrealizados > tbody:last').append('<tr>'
+                                    +'<td>'+n[0]+'</td>'
+                                    +'<td align="center"> '+n[1] +'</td>'
+                                    +'<td align="right"><strong>$ '+ n[2] +'</strong></td>'
+                                    +'<td align="right"><strong>'+ n[3] +'</strong></td>'
+                                    +'<td align="right"><strong>'+ n[4] +'</strong></td>'
+                                    +'<td align="right"><strong>'+ n[5] +'</strong></td>'
+                                    +'<td align="left" style="padding: 5px;">'
+                                        //+'<a class="btn" onclick="ImprimirPago(&quot;eyJpdiI6IkhjVGFSdFJmaWg2U3ZYK0JmRjhVVHc9PSIsInZhbHVlIjoiWEl5cVVSc0tzNUNHeDY1QWxGUXgwQT09IiwibWFjIjoiODA0ZGJkNTBmOTJhN2E1ZTZkM2FiOWZlZjQzN2VlNmVlMTg5ZTA1OTdiZmVlNzdiYTEzNDI4MzgwOTRhYjk4NyJ9&quot;)" data-toggle="tooltip" data-placement="top" title="Imprimir"><i class="fa fa-print text-success"></i></a>'
+                                        + '<a class="btn" target="_blank" href="/comprobantes/factura/ticket_cuentasxpagar/'+n[6]+'" title="Imprimir" ><i class="fa fa-print text-success"></i></a>'
+                                        +'<a class="btn" onclick="modalEditarpagos('+ n[6] +');" data-toggle="tooltip" data-placement="top" title="Editar Pago"><i class="fa fa-pencil text-warning"></i></a>'
+                                    +'</td>');
+                                    console.log(n[2])
+                                    valor = parseFloat(n[2]);
+                                    total += valor;
+                                                                
+                        }
+                    });
+                    $('#table_pagosrealizados > tbody:last').append('<tr>'
+                                +'<td align="center" colspan="2"><strong>TOTAL</strong></td>'
+                                +'<td align="right">$ '+ total.toFixed(2) +'</td>'
+                                +'<td colspan="4"></td>'
+                            +'</tr>');   
+                }
+            });
+            $("#verpagos").modal("show");
+        }
+        function modalEditarpagos(id){
+            //$('#verpagos').modal('toggle');
+            $("#verpagosedit").modal("show");
+            $.ajax({
+                url: "{{ path('buscarpagosporid') }}",
+                context: document.body,
+                method:'POST',
+                data: { id: id}
+            }).done(function(response) { 
+                var aDatacodigo = response;
+                console.log(aDatacodigo);
+                if (aDatacodigo.length == 0) {
+                    alert('no hay ningun edit')
+                }
+                if(aDatacodigo != 0){
+
+                    var fecha = new Date(aDatacodigo[0][1]);
+                    const formatear = f =>{
+                        const año = f.getFullYear();
+                        const mes = ("0" + (f.getMonth()+1)).substr(-2);
+                        const dia = ("0" + f.getDate()).substr(-2);
+                        return `${año}-${mes}-${dia}`
+                    }
+                    $('#fechaedit').val(formatear(fecha));
+                    $('#saldoedit').val(aDatacodigo[0][2]);
+                    $('#abonoedit').val(aDatacodigo[0][3]);
+                    $('#ultimo_saldoedit').val(aDatacodigo[0][4]);
+                    $('#medio_pagoedit').val(aDatacodigo[0][5]);
+                    $('#referenciaedit').val(aDatacodigo[0][6]);
+                    $('#numero_autorizacionedit').val(aDatacodigo[0][7]);
+                    $('#num_retencionedit').val(aDatacodigo[0][8]);
+                    $('#idpagoedit').val(aDatacodigo[0][0]);
+                    var fechav = new Date(aDatacodigo[0][9]);
+                    const formatearv = fv =>{
+                        const añov = fv.getFullYear();
+                        const mesv = ("0" + (fv.getMonth()+1)).substr(-2);
+                        const diav = ("0" + fv.getDate()).substr(-2);
+                        return `${añov}-${mesv}-${diav}`
+                    }
+                    $('#fechavenceedit').val(formatearv(fechav));
+                    console.log(aDatacodigo[0][7]);
+                }
+            });
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+{% block css %}
+    <!-- DataTables CSS -->
+    <link href="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.css')}}" rel="stylesheet">
+    <!-- DataTables Responsive CSS -->
+    <link href="{{asset('recursos/bower_components/datatables-responsive/css/dataTables.responsive.css')}}" rel="stylesheet">
+{% endblock %}
+{% block panel_title %}
+    <i class="fa fa-bar-chart-o fa-fw"></i> Reporte Utilidades
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-xs-12">
+            <div class="control-group">
+                {#<div class="form-group col-sm-5">
+                        <label for="sel1">Fecha Inicio</label>
+                        <input class="form-control input-sm" type="text" id="fechaInicial" size="8" name="fechaInicial"/>
+                    </div>
+                    <div class="form-group col-sm-5">
+                        <label for="sel1">Fecha Fin</label>
+                        <input class="form-control input-sm" type="text" id="fechaFinal" size="8" name="fechaFinal"/> 
+                    </div>
+                    <div class="form-group col-sm-2" style="margin-top:22px">
+                        
+                        <button class="btn btn-primary " onclick="EnviarFiltro()" type="button" title="filtrar">
+                            <i class="fa fa-filter">  Filtrar</i>
+                        </button>
+                        <button class="btn btn-danger " onclick="EliminarFiltro()" type="button" title="Eliminar Filtro">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>
+                <form action="{{path('comprobante_pdf_venta_detallada')}}" name = "reporte" id = "reporte" method="GET">
+                    <input type="hidden" name="filtro" id="filtro">
+                    <div class="col-sm-3">
+                        <a class="btn btn-success btn-xs" onclick="enviarFormularioExcel()" type="button" id="enviar-excel">
+                            <i class="fa fa-file-excel-o">Descargar Excel</i>
+                        </a>
+                    </div>
+                </form>
+                    <div class="form-group col-sm-5">
+                        <label for="sel1">Fecha Inicio</label>
+                        <input class="form-control input-sm" type="text" id="fechaInicial" size="8" name="fechaInicial"/>
+                    </div>
+                    <div class="form-group col-sm-5">
+                        <label for="sel1">Fecha Fin</label>
+                        <input class="form-control input-sm" type="text" id="fechaFinal" size="8" name="fechaFinal"/> 
+                    </div>
+                    <div class="form-group col-sm-2" style="margin-top:22px">
+                        
+                        <button class="btn btn-primary " onclick="EnviarFiltro()" type="button" title="filtrar">
+                            <i class="fa fa-filter">  Filtrar</i>
+                        </button>
+                        <button class="btn btn-danger " onclick="EliminarFiltro()" type="button" title="Eliminar Filtro">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>#}
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="dataTable_wrapper table-responsive col-lg-12">  
+                <table class="table table-striped table-bordered table-hover" id="factura-table">
+                    <thead>
+                        <tr>
+                            <th>Ruc</th>
+                            <th>Empresa</th>
+                            <th>Fecha Ingreso Empresa</th>
+                            <th>Tiempo sin Facturar</th>
+                            <th>Detalle Tiempo sin Facturar</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block javascript %}
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/dt-1.12.1/datatables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.12.1/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/2.2.3/css/buttons.dataTables.min.css" />
+    <script type="text/javascript" src="https://cdn.datatables.net/v/dt/dt-1.12.1/datatables.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/dataTables.buttons.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.html5.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.print.min.js"></script>
+
+    <script src="{{asset('recursos/bower_components/datatables/media/js/jquery.dataTables.min.js')}}"></script>
+    <script src="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.min.js')}}"></script>
+    <script src="{{asset('recursos/js/script.js')}}"></script>
+    <script>
+
+                                var oTable = $("#factura-table").dataTable({
+                                    dom: 'lBfrtip',
+                                    buttons: [
+                                        { extend: 'copyHtml5', footer: true },
+                                        { extend: 'excelHtml5', footer: true },
+                                        { extend: 'csvHtml5', footer: true },
+                                        { extend: 'pdfHtml5', footer: true }
+                                    ],
+                                    responsive: true,
+                                    bAutoWidth: false,
+                                    sAjaxSource: "{{ path('reporte_empresa_data')}}",
+                                    bProcessing: true,
+                                    bServerSide: false,
+                                    bSort: true,
+                                    aLengthMenu: [[20, 30, 50], [20, 30, 50]],
+                                    language: {
+                                        sProcessing: "Procesando...",
+                                        sLengthMenu: "Mostrar _MENU_",
+                                        sZeroRecords: "No se encontraron resultados",
+                                        sEmptyTable: "Ningún dato disponible en esta tabla",
+                                        sInfo: "Mostrando del _START_ al _END_ de _TOTAL_ registros",
+                                        sInfoEmpty: "Mostrando del 0 al 0 de un total de 0 registros",
+                                        sInfoFiltered: "(filtrado de un total de _MAX_ registros)",
+                                        sInfoPostFix: "",
+                                        sSearch: "Buscar:",
+                                        sUrl: "",
+                                        sInfoThousands: ",",
+                                        sLoadingRecords: "Cargando...",
+                                        oPaginate: {
+                                            sFirst: "Primero",
+                                            sLast: "Último",
+                                            sNext: "Siguiente",
+                                            sPrevious: "Anterior"
+                                        },
+                                        oAria: {
+                                            sSortAscending: ": Activar para ordenar la columna de manera ascendente",
+                                            sSortDescending: ": Activar para ordenar la columna de manera descendente"
+                                        },
+                                    }
+                                });
+    </script>
+{% endblock %}

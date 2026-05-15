@@ -1,0 +1,61 @@
+
+{% extends "FactelBundle::Layout.html.twig" %}
+{% block panel_title %}
+<i class="fa fa-bar-chart-o fa-fw"></i> Nueva Caja
+<div class="pull-right">
+    <div class="btn-group">
+        <button class="btn btn-info btn-xs dropdown-toggle"
+                type="button" data-toggle="dropdown">
+            <i class="fa fa-list"></i>
+            Acciones <span class="caret"></span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-right" role="menu">
+            <li><a href="" onclick="document.getElementById('submit').click();return false;"><i class="fa fa-floppy-o"></i> Guardar</a></li>
+            <li><a href="{{ path('arqueocaja') }}"><i class="fa fa-undo"></i> Cancelar</a></li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+    {% for flashMessage in app.session.flashbag.get('noticearqueocaja') %}
+        <div class="col-sm-12 alert alert-danger alert-dismissable">
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+            <h4><strong>ADVERTENCIA!</strong></h4>
+            <p>{{ flashMessage }}</p>
+        </div>
+    {% endfor %}
+    {{ form_start(form) }}
+    {{ form_widget(form) }}
+    
+    <button id="submit" class="hidden" type="submit"></button>
+    <span id="error" name="error" style="color:red"></span>
+    {{ form_end(form) }}
+
+{% endblock %}
+{% block javascript %}
+<script>
+    function updateHoraApertura() {
+        const now = new Date();
+        const formattedDate = now.toLocaleString('es-ES', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+        
+        document.getElementById('factelbundle_arqueocaja_horaaperturaa').value = formattedDate;
+    }
+
+    // Actualiza la fecha cada segundo
+    setInterval(updateHoraApertura, 1000);
+
+    // Actualiza la fecha inmediatamente al cargar la página
+    updateHoraApertura();
+
+</script>
+
+
+{% endblock %}

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            margin: 0;
+            padding: 0;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 0px;
+            margin-top: 0px;
+            font-size: 13px;
+        }
+        
+        .header img {
+            width: 150px; /* Ajusta el tamaño de la imagen aquí */
+            height: auto; /* Mantiene la proporción */
+        }
+        .details {
+            margin-top: 30px;
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .details th, .details td {
+            border: 1px solid black;
+            padding: 5px;
+        }
+        .details th {
+            background-color: #f2f2f2;
+        }
+        .logo {
+            text-align: left;
+            float: left;
+        }
+        .company-info {
+            text-align: center;
+        }
+
+        .totals table {
+            width: 100%;
+        }
+        .totals th, .totals td {
+            padding: 5px;
+            text-align: right;
+        }
+        .totals th {
+            background-color: #f2f2f2;
+        }
+        .footer {
+            position: relative; /* Usa posicionamiento relativo para contener los elementos */
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 30px;
+        }
+        .footer .info, .footer .totals {
+            position: absolute; /* Usa posicionamiento absoluto para alinear los divs */
+            width: 40%; /* Ajusta el ancho según sea necesario */
+        }
+        .footer .info {
+            left: 0; /* Alinea el contenedor de información a la izquierda */
+            text-align: left;
+        }
+        .footer .totals {
+            right: 0; /* Alinea el contenedor de totales a la derecha */
+            text-align: right;
+        }
+        .bordered {
+            border: 1px solid black; /* Grosor, estilo y color del borde */
+            padding: 10px; /* Espaciado interno para separar el contenido del borde */
+        }
+        .footer table {
+            width: 100%; /* Asegura que la tabla ocupe todo el ancho del contenedor */
+        }
+        .footer th, .footer td {
+            border: 1px solid #ddd;
+        }
+        .footer th {
+            background-color: #f2f2f2;
+        }
+
+        .firma {
+            margin-top: 80px;
+            font-size: 15px;
+            text-align: center;
+        }
+        .subtitulo {
+            font-weight: bold;
+            margin-bottom: 2px;
+            text-align: center;
+        }
+        .campo {
+            width: 150px; /* Ajuste para que las etiquetas tengan un ancho fijo */
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <img src="data:image/jpeg;base64,{{ logoData }}" alt="Logo">
+        </div>
+        <div class="company-info">
+            <h2>{{ emisor.nombreComercial }}</h2>
+            <p>RUC: {{ emisor.ruc }}</p>
+            <p>FACTURA No. {{ entity.establecimiento.codigo }}-{{ entity.ptoEmision.codigo }}-{{ entity.secuencial }}</p>
+            <p>FECHA ACTUAL:  {{"now"|date("d/m/Y")}}</p>
+        </div>
+    </div>
+    <div class="content">
+        <table class="details">
+            <tr>
+                <th>Razón Social / Nombres y Apellidos:</th>
+                <td>{{ emisor.razonSocial }}</td>
+                <th>Direccion Matrix:</th>
+                <td>{{ emisor.direccionMatriz }}</td>
+                <th>Direccion Establecimiento:</th>
+                <td>{{ entity.establecimiento.direccion }}</td>
+            </tr>
+            <tr>
+                <th>OBLIGADO A LLEVAR CONTABILIDAD:</th>
+                <td>{{ entity.emisor.obligadoContabilidad }}</td>
+                <th>Tipo de Contribuyente:</th>
+                <td>{% if entity.emisor.tipoContribuyente == 2 %} CONTRIBUYENTE REGIMEN RIMPE {% elseif entity.emisor.tipoContribuyente == 1 %} CONTRIBUYENTE NEGOCIO POPULAR – REGIMEN RIMPE {% else %}  NINGUNO {% endif %}</td>
+                <th>AMBIENTE:</th>
+                <td>{% if emisor.ambiente == 2 %} PRODUCCION {% else %} PRUEBAS {% endif %}</td>
+            </tr>
+        </table>
+        <table class="details">
+            <tr>
+                <th>Fecha Emisión:</th>
+                <td>{{ entity.fechaEmision|date('d/m/Y') }}</td>
+            </tr>
+            <tr>
+                <th> Nombres y Apellidos Cliente:</th>
+                <td>{{ entity.cliente.nombre }}</td>
+            </tr>
+            <tr>
+                <th>Identificación:</th>
+                <td>{{ entity.cliente.identificacion }}</td>
+            </tr>
+            <tr>
+                <th>Direccion Cliente:</th>
+                <td>{{ entity.cliente.direccion }}</td>
+            </tr>
+        </table>
+        {#<table class="details">
+            <thead>
+                <tr>
+                    <th>Cod. Principal</th>
+                    <th>Cod. Auxiliar</th>
+                    <th>Descripción</th>
+                    <th>Cant</th>
+                    <th>Precio Unitario</th>
+                    <th>Descuento</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in entity.facturasHasProducto %}
+                <tr>
+                    <td>{{ item.producto.codigoPrincipal }}</td>
+                    <td>{{ item.producto.codigoAuxiliar }}</td>
+                    <td>{{ item.producto.nombre }}</td>
+                    <td>{{ item.cantidad }}</td>
+                    <td>{{ item.precioUnitario }}</td>
+                    <td>{{ item.descuento }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>#}
+    </div>
+    <div class="footer">
+        <div class="company-info" style="font-size:15px !important">
+            <h2>PAGO</h2>
+            <p><span class=" ">CRÉDITO - CRÉDITO</span></p>
+            <table style="text-align:center">
+                <tr>
+                    <th>STATUS PAGO</th>
+                    {% if entityPF.fechavence %}
+                        {% if banderaFechafinal == false %}
+                            <td>VENCIDO</td>
+                        {% else %}
+                            <td>PENDIENTE</td>
+                        {% endif %}
+                    {% else %}
+                        <td>PENDIENTE</td>
+                    {% endif %}
+                </tr>
+                <tr>
+                    <th>FECHA VENCE</th>
+                    <td>{% if entityPF.fechavence %}{{ entityPF.fechavence|date('Y-m-d') }} {% else %} Sin asignar {% endif %}</td>
+                </tr>
+                <tr>
+                    <th>DIAS VENCE</th>
+                    <td>{{ diasfaltanes }}</td>
+                </tr>
+                <tr>
+                    <th>TOTAL ABONO</th>
+                    <td>{{ entityPF.abono }}</td>
+                </tr>
+                <tr>
+                    <th>TOTAL DEBE</th>
+                    <td>{{ entityPF.ultimosaldo }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <div class="footer">
+        <div class="company-info" style="font-size:15px !important">
+            <table>
+                <tr>
+                    <th>TOTAL A PAGAR</th>
+                    <td style="text-align:right">{{ entityPF.factura.valorTotal }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    {#
+    <div class="footer">
+        <div class="info ">
+            <h3>Información Adicional</h3>
+            <table>
+                {% for composadic in entity.composAdic %}
+                    <tr>
+                        <th>{{composadic.nombre}}</th>
+                        <td>{{composadic.valor}}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+            <table>
+                <tr>
+                    <th>Observaci&oacute;n</th>
+                    <td>{% if entity.observacion != null or entity.observacion != '' %}{{entity.observacion}} {% else %} ---{% endif %}</td>
+                </tr>
+            </table>
+            <table>
+                <tr>
+                    <th>Forma de Pago</th>
+                    {% if entity.formaPago == '01' %}
+                        <td> SIN UTILIZACION DEL SISTEMA FINANCIERO</td>
+                    {% elseif entity.formaPago == '15' %}
+                        <td> COMPENSACIÓN DE DEUDAS</td>
+                    {% elseif entity.formaPago == '16' %}
+                        <td> TARJETA DE DÉBITO</td>
+                    {% elseif entity.formaPago == '17' %}
+                        <td> DINERO ELECTRÓNICO</td>
+                    {% elseif entity.formaPago == '18' %}
+                        <td> TARJETA PREPAGO</td>
+                    {% elseif entity.formaPago == '19' %}
+                        <td> TARJETA DE CRÉDITO</td>
+                    {% elseif entity.formaPago == '20' %}
+                        <td> OTROS CON UTILIZACION DEL SISTEMA FINANCIERO</td>
+                    {% elseif entity.formaPago == '21' %}
+                        <td> ENDOSO DE TÍTULOS</td>
+                    {% else %}
+                        <td> SIN FORMA DE PAGO</td>
+                    {% endif %}
+                </tr>
+            </table>
+        </div>
+        <div class="totals">
+            <table>
+                <tr>
+                    <th>SUBTOTAL 15%</th>
+                    <td>{{ entity.subtotal12 }}</td>
+                </tr>
+                <tr>
+                    <th>SUBTOTAL 0%</th>
+                    <td>{{ entity.subtotal0 }}</td>
+                </tr>
+                <tr>
+                    <th>SUBTOTAL no objeto de</th>
+                    <td>0.00</td>
+                </tr>
+                <tr>
+                    <th>SUBTOTAL exento de IVA</th>
+                    <td>{{ entity.subtotalExentoIVA }}</td>
+                </tr>
+                <tr>
+                    <th>SUBTOTAL SIN IMPUESTOS</th>
+                    <td>{{ entity.totalSinImpuestos }}</td>
+                </tr>
+                <tr>
+                    <th>TOTAL Descuento</th>
+                    <td>{{ entity.totalDescuento }}</td>
+                </tr>
+                <tr>
+                    <th>IVA 15%</th>
+                    <td>{{ entity.iva12 }}</td>
+                </tr>
+                <tr>
+                    <th>IMPORTE TOTAL</th>
+                    <td>{{ entity.valorTotal }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>#}
+    <div class="firma">
+        <span class="subtitulo campo">FIRMA: __________________________</span>
+    </div>
+</body>
+</html>

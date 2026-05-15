@@ -1,0 +1,197 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+{% block css %}
+<style>
+</style>
+{% endblock %}
+{% block content %}
+	<div class="card">
+		<div class="card-header">
+			{% block panel_title %}
+				<i class="fa fa-bar-chart-o fa-fw"></i>
+				<b>Nuevo Documento</b>
+			{% endblock %}
+		</div>
+		
+		<form method="POST" action="{{path('documentacion_editar')}}" >
+			<input type="hidden" id="iddocumentacion" name="iddocumentacion" value="{{entity.id}}">
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="nombre" class="form-label">Nombre del Documento</label>
+                    <div class="form-icon">
+                        <input class="form-control form-control-icon" autocomplete="off" id="nombre" name="nombre" required value="{{entity.nombre}}">
+                        <i class="fa fa-file-text"></i>
+                    </div>
+
+                </div>
+				<div class="row">
+                    <div class="col-sm-6">
+                        <div class="card mb-3" style="max-width: 540px;">
+                            <div class="row g-0">
+                                <div class="col-md-8">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="personales" name="personales" style="font-size: 20px;" {% if entity.personales == 1 %} checked {% endif %}>
+                                                <label class="form-check-label" for="personales">Personales
+                                                </label>
+                                            </div>
+                                        </h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="card mb-3" style="max-width: 540px;">
+                            <div class="row g-0">
+                                <div class="col-md-8">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="contratacion" name="contratacion" style="font-size: 20px;" {% if entity.contratacion == 1 %} checked {% endif %}>
+                                                <label class="form-check-label" for="contratacion">Contratación
+                                                </label>
+                                            </div>
+                                        </h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="card mb-3" style="max-width: 540px;">
+                            <div class="row g-0">
+                                <div class="col-md-8">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="laborales" name="laborales" style="font-size: 20px;" {% if entity.laborales == 1 %} checked {% endif %}>
+                                                <label class="form-check-label" for="laborales">Laborales
+                                                </label>
+                                            </div>
+                                        </h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="card mb-3" style="max-width: 540px;">
+                            <div class="row g-0">
+                                <div class="col-md-8">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="academico" name="academico" style="font-size: 20px;" {% if entity.academicos == 1 %} checked {% endif %}>
+                                                <label class="form-check-label" for="academico">Académico
+                                                </label>
+                                            </div>
+                                        </h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Repite el mismo patrón para las otras tarjetas -->
+
+                    <div class="col-sm-6">
+                        <div class="card mb-3" style="max-width: 540px;">
+                            <div class="row g-0">
+                                <div class="col-md-8">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="parientes" name="parientes" style="font-size: 20px;" {% if entity.parientes == 1 %} checked {% endif %}>
+                                                <label class="form-check-label" for="parientes">Parientes
+                                                </label>
+                                            </div>
+                                        </h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card mb-3" style="max-width: 540px;">
+                    <div class="row g-0">
+                        <div class="col-md-8">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="principal" name="principal" style="font-size: 20px;" {% if entity.principal == 1 %} checked {% endif %}>
+                                    <label class="form-check-label" for="principal">
+                                        <div class="col-md-2">
+                                            <img src="https://static.vecteezy.com/system/resources/previews/007/409/979/non_2x/people-icon-design-avatar-icon-person-icons-people-icons-are-set-in-trendy-flat-style-user-icon-set-vector.jpg" class="img-fluid rounded-start" alt="..." >
+                                        </div>Principal
+                                    </label>
+                                </div>
+                            </h5>
+                            <!--<p class="card-text">This is a wider card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
+                            <p class="card-text"><small class="text-muted">Last updated 3 mins ago</small></p>-->
+                        </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card mb-3" style="max-width: 540px;">
+                    <div class="row g-0">
+                        <div class="col-md-8">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="obligatorio" name="obligatorio" style="font-size: 20px;" {% if entity.obligatorio == 1 %} checked {% endif %}>
+                                    <label class="form-check-label" for="obligatorio">
+                                       Obligatorio
+                                    </label>
+                                </div>
+                            </h5>
+                            <!--<p class="card-text">This is a wider card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
+                            <p class="card-text"><small class="text-muted">Last updated 3 mins ago</small></p>-->
+                        </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!--<div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="estado" class="form-label">Estado</label>
+                            <div class="form-icon">
+                                <input class="form-control form-control-icon" autocomplete="off" id="estado" required>    
+                                <i class="fa fa-phone"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>-->
+
+                <div class="d-flex justify-content-center mt-3">
+                    <button type="submit" class="btn btn-success waves-effect waves-light me-2">
+                        <i class="fa fa-plus"></i>
+                        Actualizar
+                    </button>
+                    <a href="{{ path('documentacion') }}">
+                        <button type="button" class="btn btn-danger waves-effect waves-light">
+                            Cancelar
+                        </button>
+                    </a>
+                </div>
+            </div>
+		</form>
+	</div>
+{% endblock %}
+
+{% block javascript %}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
+    <script src="https://code.jquery.com/jquery-3.6.1.min.js"></script>
+    <script>
+        
+    </script>
+{% endblock %}
+
+
+
+
+

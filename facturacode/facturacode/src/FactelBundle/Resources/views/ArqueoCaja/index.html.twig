@@ -1,0 +1,209 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+
+{% block css %}
+    <link href="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.css')}}" rel="stylesheet">
+    <link href="{{asset('recursos/bower_components/datatables-responsive/css/dataTables.responsive.css')}}" rel="stylesheet">
+{% endblock %}
+
+{% block panel_title %}
+    <i class="fa fa-bar-chart-o fa-fw"></i> Control de Arqueos
+    <div class="pull-right">
+        <a href="{{ path('arqueocaja_new') }}">
+            <button class="btn btn-primary link-boton">
+                <i class="fa fa-plus-circle"></i> Nuevo
+            </button>
+        </a>
+    </div>
+{% endblock %}
+
+{% block style %}
+<style>
+    .ticket-row {
+        font-family: monospace;
+        font-size: 12px;
+        margin-bottom: 3px;
+    }
+    #ticket-arqueo hr {
+        border-top: 1px dashed #ccc;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div class="modal fade" id="cerrararqueo" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">Cerrar Arqueo Caja</h4>
+                </div>
+                <div class="modal-body">
+                    <form method="POST" action="{{path('arqueocaja_gestion_cierre')}}">
+                        <input id="idcaja" type="hidden" name="idcaja">
+                        <input id="idarqueo" type="hidden" name="idarqueo">
+                        <input type="submit" id="submit_cerrar" class="hidden">
+                    </form>
+                    <p>¿ESTÁ SEGURO DE REALIZAR EL CIERRE DE ESTA CAJA: <strong id="nombrecaja"></strong>?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-success" onclick="$('#submit_cerrar').click();">Confirmar Cierre</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="showarqueo" role="dialog">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header text-center">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">DETALLE DE ARQUEO</h4>
+                </div>
+                <div class="modal-body">
+                    <div id="ticket-arqueo">
+                        <div class="ticket-row"><b>N° Caja:</b> <span id="span_num_caja"></span></div>
+                        <div class="ticket-row"><b>Nombre:</b> <span id="span_nom_caja"></span></div>
+                        <hr>
+                        <div class="ticket-row"><b>(+) M. Inicial:</b> <span id="span_inicial"></span></div>
+                        <div class="ticket-row"><b>(+) Ingresos:</b> <span id="span_ingresos"></span></div>
+                        <div class="ticket-row"><b>(-) Egresos:</b> <span id="span_egresos"></span></div>
+                        <hr>
+                        <div class="ticket-row"><b>(=) Estimado:</b> <span id="span_estimado"></span></div>
+                        <hr>
+                        <div class="ticket-row"><b>Apertura:</b> <span id="span_apertura"></span></div>
+                        <div class="ticket-row"><b>Cierre:</b> <span id="span_cierre"></span></div>
+                        <div class="ticket-row"><b>Obs:</b> <span id="span_comentario"></span></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary btn-block" onclick="printTicket()">🖨 Imprimir Ticket</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-xs-12">
+            <div class="form-group col-sm-4">
+                <label>Desde</label>
+                <input class="form-control input-sm" type="text" id="fechaInicial" autocomplete="off"/>
+            </div>
+            <div class="form-group col-sm-4">
+                <label>Hasta</label>
+                <input class="form-control input-sm" type="text" id="fechaFinal" autocomplete="off"/>
+            </div>
+            <div class="form-group col-sm-4" style="margin-top:20px">
+                <button class="btn btn-primary" onclick="Botonconsulta()"><i class="fa fa-search"></i> Consultar</button>
+                <button class="btn btn-danger" onclick="Botoneliminarconsulta()"><i class="fa fa-filter"></i> Limpiar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="dataTable_wrapper table-responsive col-lg-12">  
+        <table class="table table-striped table-bordered table-hover" id="arqueocajas-table">
+            <thead>
+                <tr>
+                    <th>Nro</th>
+                    <th>ID</th>
+                    <th>Caja</th>
+                    <th>ID Caja</th>
+                    <th>Apertura</th>
+                    <th>Cierre</th>
+                    <th>Estimado</th>
+                    <th>Real</th>
+                    <th>Diferencia</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+{% endblock %}
+
+{% block javascript %}
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/dt-1.12.1/datatables.min.css" />
+    <script type="text/javascript" src="https://cdn.datatables.net/v/dt/dt-1.12.1/datatables.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/dataTables.buttons.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.html5.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.print.min.js"></script>
+
+    <script>
+    function printTicket() {
+        const ticket = document.getElementById('ticket-arqueo').cloneNode(true);
+        const ventana = window.open('', '_blank');
+        ventana.document.write(`
+            <html>
+            <head>
+                <style>
+                    body { font-family: monospace; font-size: 11px; padding: 10px; width: 58mm; }
+                    .ticket-row { margin-bottom: 4px; }
+                    hr { border: none; border-top: 1px dashed #000; }
+                </style>
+            </head>
+            <body onload="window.print(); window.close();">
+                <h3 style="text-align:center">ARQUEO DE CAJA</h3>
+                ${ticket.innerHTML}
+            </body>
+            </html>
+        `);
+        ventana.document.close();
+    }
+
+    function cerrararqueocaja(id, nombre, idarqueo){
+        $('#idcaja').val(id);
+        $('#nombrecaja').text(nombre);
+        $('#idarqueo').val(idarqueo);
+    }
+
+    function ShowArqueo(num, nom, inicial, ingresos, egresos, efectivo, diferencia, comentario, apertura, cierre){
+        $('#span_num_caja').text(num);
+        $('#span_nom_caja').text(nom);
+        $('#span_inicial').text(inicial);
+        $('#span_ingresos').text(ingresos);
+        $('#span_egresos').text(egresos);
+        
+        // Calculamos el estimado en base a lo que recibimos
+        var est = (parseFloat(inicial) + parseFloat(ingresos) - parseFloat(egresos)).toFixed(2);
+        $('#span_estimado').text(est);
+        
+        $('#span_efectivo').text(efectivo);
+        $('#span_diferencia').text(diferencia);
+        $('#span_comentario').text(comentario);
+        $('#span_apertura').text(apertura);
+        $('#span_cierre').text(cierre);
+        $('#showarqueo').modal('show');
+    }
+
+    var oTable = $("#arqueocajas-table").DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: {
+            url: "{{ path('all_arqueocajas') }}",
+            type: "GET",
+            data: function (d) {
+                d.fechaInicial = $('#fechaInicial').val();
+                d.fechaFinal = $('#fechaFinal').val();
+            }
+        },
+        columnDefs: [
+            { targets: [1, 3], visible: false },
+            {
+                targets: 9,
+                render: function (data, type, row) {
+                    // row[10]=num_caja, row[2]=nombre, row[11]=inicial, row[12]=ingresos, row[13]=egresos
+                    // row[14]=efectivo, row[15]=diferencia, row[16]=comentario, row[4]=apertura, row[17]=cierre
+                    let ver = `<button type="button" class="btn btn-success btn-sm" onclick="ShowArqueo('${row[10]}','${row[2]}','${row[11]}','${row[12]}','${row[13]}','${row[14]}','${row[15]}','${row[16]}','${row[4]}','${row[17]}')"><i class="fa fa-search-plus"></i></button>`;
+                    let cerrar = ` <button type="button" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#cerrararqueo" onclick="cerrararqueocaja(${row[3]}, '${row[2]}', '${row[1]}')"><i class="fa fa-clipboard"></i></button>`;
+                    return row[9] === 'CERRADO' ? ver : ver + cerrar;
+                }
+            }
+        ],
+        language: { url: "//cdn.datatables.net/plug-ins/1.10.21/i18n/Spanish.json" }
+    });
+
+    function Botonconsulta(){ oTable.ajax.reload(); }
+    function Botoneliminarconsulta(){ $('#fechaInicial, #fechaFinal').val(''); oTable.ajax.reload(); }
+    </script>
+{% endblock %}

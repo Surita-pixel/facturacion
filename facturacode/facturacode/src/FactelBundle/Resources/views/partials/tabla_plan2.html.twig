@@ -1,0 +1,17 @@
+
+{% for entityChild in oCatRepo.getCodeChild(entity.codigoCuentaContable) %}
+
+        <tr data-node-id="{{ entityChild.codigoCuentaContable }}" data-node-pid="{{ entity.codigoCuentaContable }}">
+          <td><a href="#">{{ entityChild.codigoCuentaContable }}</a></td>
+          <td><a href="#">{{ entityChild.nombreCuentaContable }}</a></td>
+          <td><a href="#">{{ entityChild.nivel }}</a></td>
+          <td><a href="#">{{ entityChild.estado == 1?'Activo':'Inactivo' }}</a></td>
+          <td>
+              {{ oCatRepo.getCodeTipoCuenta(entityChild.idTipoCuenta).CodTipoCuenta}}</a>
+          </td>
+        </tr>
+
+      {% include '@Factel/partials/tabla_plan2.html.twig' with {'entity': entityChild,'oCatRepo': oCatRepo,'deleteForms': deleteForms} %}
+
+
+{% endfor %}

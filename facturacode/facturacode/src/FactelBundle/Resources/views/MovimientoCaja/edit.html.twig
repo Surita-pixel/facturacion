@@ -1,0 +1,52 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+{% block panel_title %}
+<i class="fa fa-bar-chart-o fa-fw"></i> {{entity.descripcion}}
+<div class="pull-right">
+    <div class="btn-group">
+        <button class="btn btn-info btn-xs dropdown-toggle"
+                type="button" data-toggle="dropdown">
+            <i class="fa fa-list"></i>
+            Acciones <span class="caret"></span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-right" role="menu">
+            <li><a href="" onclick="document.getElementById('submit').click();return false;"><i class="fa fa-floppy-o"></i> Guardar</a></li>
+            <li><a href="{{ path('movimientocaja_new') }}"><i class="fa fa-plus-circle"></i> Nuevo</a></li>
+            <li><a href="{{ path('movimientocaja') }}"><i class="fa fa-undo"></i> Cancelar</a></li>
+            <li class="divider"></li>
+            <li><a class="accion" href="" data-toggle="modal" data-target="#confirm-delete" type="button" accion = "delete"><i class="glyphicon glyphicon-trash icon-white"></i> Eliminar</a></li>
+        </ul>
+    </div>
+
+</div>
+{% endblock %}
+{% block content %}
+{{ form_start(edit_form) }}
+   {{ form_widget(edit_form) }}
+
+<button class="hidden" id="submit" type="submit"></button>
+{{ form_end(edit_form) }}
+{{ form(delete_form) }}
+
+{% endblock %}
+{% block javascript %}
+<script>
+        $(document).ready(function() {
+            // Valor de la fecha en formato dd/MM/yyyy
+            var fechaMovimiento = "{{ entity.fechamovimiento|date('d/m/Y') }}";
+
+            // Función para convertir dd/MM/yyyy a yyyy-MM-dd
+            function convertirFecha(fecha) {
+                var partes = fecha.split('/');
+                return partes[2] + '-' + partes[1] + '-' + partes[0];
+            }
+
+            // Convertir la fecha
+            var fechaConvertida = convertirFecha(fechaMovimiento);
+
+            // Establecer el valor en el campo de entrada
+            $('#factelbundle_movimientocaja_horaaperturaa').val(fechaConvertida);
+        });
+</script>
+
+
+{% endblock %}

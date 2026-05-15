@@ -1,0 +1,212 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+
+{% block css %}
+<style>
+    .table-cuadre { width: 100%; max-width: 800px; margin: 0 auto; border: 2px solid #000; background: #fff; border-collapse: collapse; font-family: Arial, sans-serif; }
+    .table-cuadre th, .table-cuadre td { border: 1px solid #ccc; padding: 8px; vertical-align: middle; color: #000; }
+    .header-title { font-size: 24px; font-weight: bold; text-align: center; border: none; padding: 20px; text-transform: uppercase; }
+    .section-header { background-color: #f4f4f4; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .total-row { border-top: 2px solid #000; }
+    .info-reporte { margin-bottom: 10px; font-size: 14px; }
+</style>
+{% endblock %}
+
+{% block panel_title %}
+    <i class="fa fa-calculator fa-fw"></i> Cuadre de Caja Diario
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-xs-12">
+            <div class="pull-right" style="margin-bottom: 15px;">
+                <button class="btn btn-success btn-sm" onclick="exportarExcel()">
+                    <i class="fa fa-file-excel-o"></i> EXPORTAR A EXCEL
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div id="contenedor-reporte" style="background: white; padding: 20px;">
+                <table id="tablaCuadre" class="table-cuadre">
+                    <thead>
+                        <tr>
+                            <th colspan="4" class="header-title">CUADRE DE CAJA DIARIO</th>
+                        </tr>
+                        <tr>
+                            <th colspan="2" style="text-align: left; border-right: none;">
+                                <strong>CAJA:</strong> <span id="infoCaja">Cargando...</span>
+                            </th>
+                            <th colspan="2" style="text-align: right; border-left: none;">
+                                <strong>FECHA:</strong> <span id="infoFecha">--/--/----</span>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th style="text-align: left;">DESCRIPCIÓN</th>
+                            <th class="text-center"># VENTAS</th>
+                            <th class="text-center">INGRESOS</th>
+                            <th class="text-center">EGRESOS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="section-header">
+                            <td colspan="4"><strong>INGRESOS:</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Efectivo Inicial</td>
+                            <td></td>
+                            <td class="text-right" id="valInicial">0.00</td>
+                            <td></td>
+                        </tr>
+                        
+                        <tr class="section-header">
+                            <td colspan="4"><strong>INGRESOS VENTAS (INFORMATIVO)</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Facturas</td>
+                            <td class="text-center" id="cantFacturas">0</td>
+                            <td class="text-right" id="valFacturas">0.00</td>
+                            <td></td>
+                        </tr>
+                        
+                        
+                        <tr class="total-row">
+                            <td><strong>TOTAL INGRESOS VENTAS</strong></td>
+                            <td class="text-center"><strong id="totalCantIngresos">0</strong></td>
+                            <td class="text-right"><strong id="totalValIngresos">0.00</strong></td>
+                            <td></td>
+                        </tr>
+
+                        <tr class="section-header">
+                            <td colspan="4"><strong>EGRESOS:</strong></td>
+                        </tr>
+                
+                        <tr class="total-row">
+                            <td><strong>TOTAL EGRESOS</strong></td>
+                            <td></td>
+                            <td></td>
+                            <td class="text-right"><strong id="totalValEgresos">0.00</strong></td>
+                        </tr>
+
+                        <tr class="section-header">
+                            <td colspan="4"><strong>RESUMEN FINAL:</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>(+) TOTAL INGRESOS + INICIAL</strong></td>
+                            <td class="text-center" id="totalGeneralIngresos">0.00</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td><strong>(-) TOTAL EGRESOS</strong></td>
+                            <td class="text-center" id="totalGeneralEgresos">0.00</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr class="total-row">
+                            <td><strong>(=) SALDO CAJA EFECTIVO:</strong></td>
+                            <td class="text-center"><strong id="totalCajaEfectivo">0.00</strong></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4" style="padding-top: 40px; border: none;">
+                                <strong>ELABORADO POR:</strong> {{ app.user.nombre }} {{ app.user.apellidos }}
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascript %}
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const arqueoId = urlParams.get('arqueoId');
+
+            if (arqueoId) {
+                ejecutarAjaxCarga({ arqueoId: arqueoId });
+            } else {
+                alert("No se proporcionó un ID de arqueo.");
+            }
+        });
+
+        function ejecutarAjaxCarga(filtros) {
+            $.ajax({
+                url: "{{ path('datos_cuadre_diario') }}",
+                method: 'POST',
+                data: filtros,
+             success: function(data) {
+                    $("#infoFecha").text(data.fecha || '--/--/----');
+                    $("#infoCaja").text(data.nombreCaja || 'N/A');
+
+                    // Asignar valores a las celdas
+                    $("#valInicial").text(data.inicial.toFixed(2));
+                    
+                    $("#cantFacturas").text(data.facturas.cantidad);
+                    $("#valFacturas").text(data.facturas.total.toFixed(2));
+                    
+                    $("#cantIva").text(data.ivaIncluido.cantidad);
+                    $("#valIva").text(data.ivaIncluido.total.toFixed(2));
+                    
+                    $("#cantExpress").text(data.express.cantidad);
+                    $("#valExpress").text(data.express.total.toFixed(2));
+                    
+                    $("#cantTicket").text(data.ticket.cantidad);
+                    $("#valTicket").text(data.ticket.total.toFixed(2));
+
+                    // --- AQUÍ ESTABA EL ERROR: DEBEMOS SUMAR TODO ---
+                    var tCant = parseInt(data.facturas.cantidad) + 
+                                parseInt(data.ivaIncluido.cantidad) + 
+                                parseInt(data.express.cantidad) + 
+                                parseInt(data.ticket.cantidad);
+
+                    var tVal = parseFloat(data.facturas.total) + 
+                            parseFloat(data.ivaIncluido.total) + 
+                            parseFloat(data.express.total) + 
+                            parseFloat(data.ticket.total);
+                    
+                    $("#totalCantIngresos").text(tCant);
+                    $("#totalValIngresos").text(tVal.toFixed(2));
+                    
+                    // Egresos
+                    var totalEgresos = parseFloat(data.pagoExpress.total);
+                    $("#valPagoExpress").text(totalEgresos.toFixed(2));
+                    $("#totalValEgresos").text(totalEgresos.toFixed(2));
+
+                    // Resumen Final
+                    var inicial = parseFloat(data.inicial);
+                    var ingresosMasInicial = tVal + inicial;
+                    
+                    $("#totalGeneralIngresos").text(ingresosMasInicial.toFixed(2));
+                    $("#totalGeneralEgresos").text(totalEgresos.toFixed(2));
+                    $("#totalCajaEfectivo").text((ingresosMasInicial - totalEgresos).toFixed(2));
+                }
+            });
+        }
+
+        function exportarExcel() {
+            var table = document.getElementById("tablaCuadre");
+            var ws = XLSX.utils.table_to_sheet(table, { raw: false });
+
+            // Ajuste de columnas para que se vea bien en Excel
+            ws['!cols'] = [{wch: 40}, {wch: 15}, {wch: 15}, {wch: 15}];
+
+            var wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Cuadre Diario");
+            
+            var fecha = $("#infoFecha").text();
+            XLSX.writeFile(wb, "Cuadre_Caja_" + fecha + ".xlsx");
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+{% block panel_title %}
+<i class="fa fa-bar-chart-o fa-fw"></i> Nuevo Emisor
+{% endblock %}
+{% block content %}
+
+    {{ form_start(form) }}
+    {{ form_widget(form) }}
+<div class="col-lg-offset-3 col-lg-6 botones">
+    <button class="btn btn-success" type="submit">
+        <i class="fa fa-save"></i>
+        Crear
+    </button>
+    <a href="{{ path('emisor') }}">
+        <button class="btn btn-warning" type="button">
+            <i class="fa fa-list"></i>
+            Cancelar
+        </button>
+    </a>
+{{ form_end(form) }}
+</div>
+{% endblock %}
+
+{% block javascript %}
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+    
+    var ambienteField = document.getElementById('factelbundle_emisor_ambiente');
+
+        if (ambienteField) {
+            // Encuentra la opción "Producción" por su valor
+            var optionToDisable = ambienteField.querySelector('option[value="2"]');
+
+            if (optionToDisable) {
+                optionToDisable.disabled = true;
+                // Opcional: ocultar la opción si prefieres que no sea visible
+                // optionToDisable.style.display = 'none';
+            }
+        } else {
+            console.error('El elemento <select> con ID "factelbundle_emisor_ambiente" no se encontró.');
+        }
+            const artesanocalificado = document.querySelector('select[name="factelbundle_emisor[artesanocalificado]"]');
+            //console.log(artesanocalificado)
+            const numeroField = document.querySelector('.numero-field').closest('.form-group');
+
+            function toggleNumeroField() {
+                if (artesanocalificado.value === 'SI') {
+                    numeroField.style.display = 'block';
+                } else {
+                    numeroField.style.display = 'none';
+                    $('#factelbundle_emisor_numeroartesanocalificado').val('')
+                }
+            }
+
+            // Inicializar el estado del campo
+            toggleNumeroField();
+
+            // Añadir un listener para el cambio en el campo tipoContribuyente
+            artesanocalificado.addEventListener('change', toggleNumeroField);
+        });
+    </script>
+{% endblock %}

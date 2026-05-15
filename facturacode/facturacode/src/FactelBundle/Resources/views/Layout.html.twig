@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="">
+        <meta name="author" content="">
+
+        <title>Invoimax | Sistema de Facturaci&oacute;n Electr&oacute;nica</title>
+
+
+
+        <!-- Bootstrap core CSS -->
+        <link href="{{asset('recursos/framework/bootstrap/css/bootstrap.min.css')}}" rel="stylesheet">
+        <link href="{{asset('recursos/framework/jquery-ui/jquery-ui.min.css')}}" rel="stylesheet">
+
+        <!-- MetisMenu CSS -->
+        <link href="{{asset('recursos/bower_components/metisMenu/dist/metisMenu.min.css')}}" rel="stylesheet">
+
+
+        <!-- Morris Charts CSS -->
+        <link href="{{asset('recursos/bower_components/morrisjs/morris.css')}}" rel="stylesheet">
+
+        <!-- Font Awesome -->
+        <link href="{{asset('recursos/framework/font-awesome/css/font-awesome.min.css')}}" rel="stylesheet">
+        {% block css %}
+        {% endblock %}
+        <!-- Style CSS -->
+        <link href="{{asset('recursos/css/timeline.css')}}" rel="stylesheet">
+        <link href="{{asset('recursos/css/sb-admin-2.css')}}" rel="stylesheet">
+        <link href="{{asset('recursos/css/rediseno-corporativo.css')}}" rel="stylesheet">
+    </head>
+    <body class="theme-corporativo">
+        <noscript>
+        <meta http-equiv="refresh" content="0; URL={{path('no_script')}}"/>     
+        </noscript>
+        <div id="wrapper">
+
+            <!-- Navigation -->
+            <nav class="navbar navbar-default navbar-static-top" role="navigation" style="margin-bottom: 0">
+                <div class="navbar-header">
+                    <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                        <span class="sr-only">Toggle navigation</span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a class="navbar-brand" href="{{path("home")}}"><img src="{{asset('recursos/img/logo.png')}}"  width="100" alt="Facturacode" /></a>
+                    {% if is_granted('ROLE_EMISOR') or is_granted('ROLE_EMISOR_ADMIN') %}
+                        
+                        <!-- <span class="navbar-brand" id="facturass" name="facturass" style="margin-lect:10px"></span> -->
+                        
+                    {% endif %}
+                </div><br>
+                <!-- /.navbar-header -->
+
+                <ul class="nav navbar-top-links navbar-right">
+				
+{% if app.user.id is defined %}
+  <li><a href="{{ path('usuario_show', { 'id': app.user.id }) }}"><i class="fa fa-user><a-user fa-fw"></i> {{ app.user.nombre}} {{app.user.apellidos}}</a>
+ {% endif %}
+
+                    <li class="dropdown">
+                        <a class="dropdown-toggle" data-toggle="dropdown" href="#">
+                            <i class="fa fa-user fa-fw"></i>  <i class="fa fa-caret-down"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-user">
+                            {% if app.user.id is defined %}
+                                <li><a href="{{ path('usuario_show', { 'id': app.user.id }) }}"><i class="fa fa-user fa-fw"></i> {{ app.user.nombre}} {{ app.user.apellidos}}</a>
+                                {% endif %}
+                            </li>
+                            <li class="divider"></li>
+                            <li><a href="{{path("logout")}}"><i class="fa fa-sign-out fa-fw"></i> Salir</a>
+                            </li>
+                        </ul>
+                        <!-- /.dropdown-user -->
+                    </li>
+                    <!-- /.dropdown -->
+                </ul>
+                <!-- /.navbar-top-links -->
+
+                <div class="navbar-default sidebar" role="navigation">
+        <div class="sidebar-nav navbar-collapse">
+            <ul class="nav" id="side-menu">
+                {% if is_granted('ROLE_EMISOR') %}
+                    <li>
+                        <a href="{{ path('home') }}"><i class="fa fa-dashboard fa-fw"></i> Dashboard</a>
+                    </li>
+                {% endif %}
+
+                {% if is_granted('ROLE_EMISOR') %}
+                    <li>
+                        <a href="#" class="a_menu"><i class="fa fa-user fa-fw"></i> Personas<span class="fa arrow"></span></a>
+                        <ul class="nav nav-second-level">
+                            <li><a class="a_menu" href="{{ path('cliente') }}">Clientes</a></li>
+                            <li><a class="a_menu" href="{{ path('cliente_load') }}">Cargar Clientes</a></li>
+                            <li><a class="a_menu" href="{{ path('transportador') }}">Transportadores</a></li>
+                        </ul>
+                    </li>
+
+                    <li>
+                        <a href="#" class="a_menu"><i class="fa fa-upload fa-fw"></i> Productos y Servicios<span class="fa arrow"></span></a>
+                        <ul class="nav nav-second-level">
+                            {% if is_granted('ROLE_EMISOR_ADMIN') %}
+                                <li><a class="a_menu" href="{{ path('producto') }}">Productos</a></li>
+                                <li><a class="a_menu" href="{{ path('categoria') }}">Categoria</a></li>
+                                <li><a class="a_menu" href="{{ path('subcategoria') }}">subCategoria</a></li>
+                                <li><a class="a_menu" href="{{ path('producto_load') }}">Cargar Productos</a></li>
+                            {% endif %}
+                        </ul>
+                    </li>
+
+                    <li>
+                                <a class="a_menu" href="#"><i class="fa fa fa-indent fa-fw"></i> Inventario<span class="fa arrow" ></span></a>
+                                    <ul class="nav nav-second-level">
+                                        <li>
+                                            <a class="a_menu" href="{{path("entrada_inventario")}}"> Entrada De Inventario</a>
+                                        </li>
+                                        {#<li>
+                                            <a href="{{path("salida_inventario_compra")}}">Salida De Inventario</a>
+                                        </li>#}
+                                        <li>
+                                            <a class="a_menu" href="{{path("salida_inventario")}}"> Salida De Inventario</a>
+                                        </li>
+                                        <li>
+                                            <a class="a_menu" href="{{path("traspaso_inventario_compra")}}"> Traspaso Entre Establecimientos</a>
+                                        </li>
+                                    </ul>
+                                </li> 
+
+                    <li>
+                        <a href="#" class="a_menu"><i class="fa fa-file fa-fw"></i> Proformas<span class="fa arrow"></span></a>
+                        <ul class="nav nav-second-level">
+                            <li><a class="a_menu" href="{{ path('proforma') }}">Proformas</a></li>
+                        </ul>
+                    </li>
+
+                    <li>
+                        <a href="#" class="a_menu"><i class="fa fa-dollar fa-fw"></i> Facturación<span class="fa arrow"></span></a>
+                        <ul class="nav nav-second-level">
+                            <li><a class="a_menu" href="{{ path('factura') }}">Factura</a></li>
+                            <li><a class="a_menu" href="{{ path('liquidacion') }}">Liquidacion Compra</a></li>
+                            <li><a class="a_menu" href="{{ path('notacredito') }}">Nota Crédito</a></li>
+                            <li><a class="a_menu" href="{{ path('notadebito') }}">Nota Débito</a></li>
+                            <li><a class="a_menu" href="{{ path('retencion') }}">Retención</a></li>
+                            <li><a class="a_menu" href="{{ path('guia') }}">Guias</a></lic>
+                        </ul>
+                    </li>
+
+                    <li>
+                        <a href="#" class="a_menu"><i class="fa fa-truck fa-fw"></i> Proveedores <span class="fa arrow"></span></a>
+                        <ul class="nav nav-second-level">
+                            <li><a class="a_menu" href="{{ path('compra') }}">Compras</a></li>
+                            <li><a class="a_menu" href="{{ path('proveedores') }}">Proveedores</a></li>
+                        </ul>
+                    </li>
+                    {% if app.user.cuentasxpagar == 1%}
+                        <li>
+                            <a href="#" class="a_menu"><i class="fa fa-btc fa-fw"></i> Tesoreria<span class="fa arrow"></span></a>
+                            <ul class="nav nav-second-level">
+                                <li><a class="a_menu" href="{{ path('facturasxcobrar') }}">Cuentas Por Cobrar</a></li>
+                            </ul>
+                            <ul class="nav nav-second-level">
+                                <li><a class="a_menu" href="{{ path('comprasxpagar') }}">Cuentas Por Pagar</a></li>
+                            </ul>
+                        </li>
+                    {% endif %}
+
+                    <li>
+                        <a href="#" class="a_menu"><i class="fa fa-edit fa-fw"></i> Reportes Avanzados<span class="fa arrow"></span></a>
+                        <ul class="nav nav-second-level">
+                            <li><a class="a_menu" href="{{ path('reporte') }}">Comprobantes</a></li>
+                            <li><a class="a_menu" href="{{ path('reporte_ventas') }}">Ventas</a></li>
+                            <li><a class="a_menu" href="{{ path('reporte_kardex') }}">Kardex Inventario</a></li>
+                            <li><a class="a_menu" href="{{ path('reporte_ventas_detalladaproducto') }}">Reporte de Productos</a></li>
+                            <li><a class="a_menu" href="{{ path('reporte_ventas_detallada-anual') }}">Resumen Compras</a></li>
+                            {% if is_granted('ROLE_EMISOR_ADMIN') %}
+                                <li><a class="a_menu" href="{{ path('total-retenciones') }}">Retenciones Total</a></li>
+                                <li><a class="a_menu" href="{{ path('retenciones_factura') }}">Retenciones Por Factura</a></li>
+
+                            {% endif %}
+                        </ul>
+                    </li>
+                {% endif %}
+
+                <li>
+                    <a href="#" class="a_menu"><i class="fa fa-wrench fa-fw"></i> Configuraciones<span class="fa arrow"></span></a>
+                    <ul class="nav nav-second-level">
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <li><a class="a_menu" href="{{ path('emisor') }}">Emisores</a></li>
+                        {% endif %}
+
+                        {% if is_granted('ROLE_EMISOR_ADMIN') %}
+                            <li><a class="a_menu" href="{{ path('emisor') }}">Emisor</a></li>
+                            <li><a class="a_menu" href="{{ path('borrar_doc') }}">Borrar Doc. Prueba</a></li>
+                        {% endif %}
+
+                        {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_EMISOR_ADMIN') %}
+                            <li><a class="a_menu" href="{{ path('establecimiento') }}">Establecimientos</a></li>
+                            <li><a class="a_menu" href="{{ path('ptoemision') }}">Puntos de Emision</a></li>
+                        {% endif %}
+
+                        {% if is_granted('ROLE_ADMIN') %}
+                                <li>
+                                    <a class="a_menu" href="#">Impuestos<span class="fa arrow"></span></a>
+                                    <ul class="nav nav-third-level">
+                                        <li>
+                                            <a class="a_menu" href="{{path("impuesto_iva")}}">IVA</a>
+                                        </li>
+                                        <li>
+                                            <a class="a_menu" href="{{path("impuesto_ice")}}">ICE</a>
+                                        </li>
+                                        <li>
+                                            <a class="a_menu" href="{{path("impuesto_irbpnr")}}">IRBPNR</a>
+                                        </li>
+                                    </ul>
+                                    <!-- /.nav-third-level -->
+                                </li>
+                        {% endif %}
+                         {% if is_granted('ROLE_ADMIN')%}
+                                        <li>
+                                            <a class="a_menu" href="{{path("plan")}}">Planes</a>
+                                        </li>
+                                        <li>
+                                            <a class="a_menu" href="{{path("rol")}}">Roles</a>
+                                        </li>
+                                    {%endif %}
+                                    {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_EMISOR_ADMIN') %}
+
+                                        <li>
+                                            <a class="a_menu" href="{{path("usuario")}}">Usuarios</a>
+                                        </li>
+                                    {%endif %}
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+                <!-- /.navbar-static-side -->
+            </nav>
+
+            <div id="page-wrapper">
+
+                <!-- /.row -->
+                <br />
+                <div class="panel panel-info">
+                    <div class="panel-heading">
+                        {% block panel_title %}
+                            <i class="fa fa-bar-chart-o fa-fw"></i> Comprobantes Electronicos
+                        {% endblock %}
+                    </div>
+                    <div class="modal fade" id="confirm-delete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+
+                                <div class="modal-header">
+                                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                                    <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                                </div>
+
+                                <div class="modal-body">
+                                    <p>Una vez eliminado el registro no se recuperar&aacute;</p>
+                                    <p>Desea continuar?</p>
+                                </div>
+
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                                    <button type="button" class="btn btn-danger danger confirm" data-dismiss="modal">Eliminar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        {% block content %}
+
+                        {% endblock %}
+                        <!-- /.panel-body -->
+                    </div>
+
+                </div>
+                <!-- /#page-wrapper -->
+
+            </div>
+
+            <script src="{{asset('recursos/js/jquery-1.11.2.min.js')}}"></script>
+            <script src="{{asset('recursos/framework/jquery-ui/jquery-ui.min.js')}}"></script>
+            <script src="{{asset('recursos/framework/bootstrap/js/bootstrap.min.js')}}"></script>
+
+            <!-- Metis Menu Plugin JavaScript -->
+            <script src="{{asset('recursos/bower_components/metisMenu/dist/metisMenu.min.js')}}"></script>
+
+            <!-- Custom Theme JavaScript -->
+            <script src="{{asset('recursos/js/sb-admin-2.js')}}"></script>
+            <script src="{{asset('recursos/framework/jquery-validation/dist/jquery.validate.min.js')}}"></script>
+            <script src="{{asset('recursos/framework/jquery-validation/dist/additional-methods.min.js')}}"></script>
+            <script src="{{asset('recursos/framework/jquery-validation/dist/localization/messages_es.min.js')}}"></script>
+    
+            <script>
+                $.ajax({
+                    url: "{{ path('factura_enviar') }}",
+                    context: document.body,
+                    method: 'POST'
+                }).done(function(response) {
+                    if (response.entity === false) {
+                        $('#facturass').text('El Emisor no tiene Asignado un plan');
+                    } else {
+                        var cant = response.entity;
+                        var meta = response.meta;
+                        if (meta != null) {
+                            var res = meta - cant;
+                            $('#facturass').text('Quedan '+res+' Comprobantes');
+                        } else {
+                            $('#facturass').text('Sin Asignar o cero facturas en el rango de fecha');
+                        }
+                    }
+                });
+            </script>
+            {% block javascript %}
+
+            {% endblock %}
+    </body>
+
+</html>

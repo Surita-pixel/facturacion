@@ -1,0 +1,95 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+
+{% block panel_title %}
+<i class="fa fa-list-alt fa-fw"></i> REPORTE KARDEX
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-sm-12">
+        <form method="GET" action="{{ path('reporte_kardex') }}" class="form-inline" style="margin-bottom: 15px;">
+            <div class="form-group">
+                <label>Desde</label>
+                <input type="date" class="form-control" name="fechaInicial" value="{{ filtros.fechaInicial }}">
+            </div>
+            <div class="form-group">
+                <label>Hasta</label>
+                <input type="date" class="form-control" name="fechaFinal" value="{{ filtros.fechaFinal }}">
+            </div>
+            <div class="form-group">
+                <label>Establecimiento</label>
+                <select class="form-control" name="establecimiento">
+                    <option value="">Todos</option>
+                    {% for establecimiento in establecimientos %}
+                        <option value="{{ establecimiento.id }}" {% if filtros.establecimiento is not empty and filtros.establecimiento == establecimiento.id %}selected{% endif %}>
+                            {{ establecimiento.codigo }} - {{ establecimiento.nombre }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Buscar</label>
+                <input type="text" class="form-control" name="search" value="{{ filtros.search }}" placeholder="Producto / codigo / observacion">
+            </div>
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+            <a class="btn btn-success" href="{{ path('reporte_kardex_excel', {
+                fechaInicial: filtros.fechaInicial,
+                fechaFinal: filtros.fechaFinal,
+                establecimiento: filtros.establecimiento,
+                search: filtros.search
+            }) }}">
+                <i class="fa fa-file-excel-o"></i> Descargar Excel
+            </a>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-sm-12">
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Documento</th>
+                        <th>Tipo</th>
+                        <th>Establecimiento</th>
+                        <th>Codigo</th>
+                        <th>Producto</th>
+                        <th>Ingreso</th>
+                        <th>Egreso</th>
+                        <th>Saldo</th>
+                        <th>Costo Unitario</th>
+                        <th>Costo Promedio</th>
+                        <th>Stock Actual</th>
+                        <th>Observacion</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            <td>{{ row.fecha }}</td>
+                            <td>{{ row.documento }}</td>
+                            <td>{{ row.tipo }}</td>
+                            <td>{{ row.establecimiento }}</td>
+                            <td>{{ row.codigo }}</td>
+                            <td>{{ row.producto }}</td>
+                            <td class="text-right">{{ row.ingreso|number_format(2, '.', ',') }}</td>
+                            <td class="text-right">{{ row.egreso|number_format(2, '.', ',') }}</td>
+                            <td class="text-right">{{ row.saldo|number_format(2, '.', ',') }}</td>
+                            <td class="text-right">{{ row.costo|number_format(4, '.', ',') }}</td>
+                            <td class="text-right">{{ row.costop|number_format(4, '.', ',') }}</td>
+                            <td class="text-right">{{ row.stockActual|number_format(0, '.', '') }}</td>
+                            <td>{{ row.observacion }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="13" class="text-center">No existen movimientos en el Kardex con los filtros seleccionados.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

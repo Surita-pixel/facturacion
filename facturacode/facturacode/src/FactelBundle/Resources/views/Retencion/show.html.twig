@@ -1,0 +1,187 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+{% block panel_title %}
+
+    <i class="fa fa-bar-chart-o fa-fw"></i>Comprobante Retenci&oacute;n <strong>Nro: {{entity.establecimiento.codigo}}-{{entity.ptoEmision.codigo}}-{{entity.secuencial}}</strong>
+    <div class="pull-right">
+        <div class="btn-group">
+            <button class="btn btn-info btn-xs dropdown-toggle"
+                    type="button" data-toggle="dropdown">
+                <i class="fa fa-list"></i>
+                Acciones <span class="caret"></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-right" role="menu">
+                <li><a href="{{ path('retencion_new') }}"><i class="fa fa-plus-circle"></i> Nueva</a></li>
+                    {% if entity.estado == 'CREADA' or entity.estado == 'DEVUELTA' or entity.estado == 'NO AUTORIZADO' or entity.estado == 'PROCESANDOSE'%}
+                    <li><a href="{{ path('retencion_edit',{ 'id': entity.id }) }}"><i class="fa fa-pencil-square-o"></i> Editar</a></li>
+                    {% endif %}
+                <li><a href="{{ path('retencion') }}"><i class="fa fa-list"></i> Comprobantes Retenci&oacute;n</a></li>
+                <li class="divider"></li>
+                    {% if entity.estado != 'AUTORIZADO'%}
+                    <li><a href="{{ path('retencion_procesar',{ 'id': entity.id }) }}"><i class="fa fa-paper-plane"></i> Enviar SRI</a></li>
+                    {% endif %}
+                    {% if entity.estado == 'AUTORIZADO'%}
+                    <li><a href="{{ path('retencion_descargar',{ 'id': entity.id , 'type': "pdf"}) }}"><i class="fa fa-file-pdf-o"></i> Descargar PDF</a></li>
+                    <li><a href="{{ path('retencion_descargar',{ 'id': entity.id , 'type': "zip"}) }}"><i class="fa fa-file-archive-o"></i> Descargar PDF y XML</a></li>
+                    <li><a href="#send-email" data-toggle="modal"><i class="fa fa-send"></i> Reenviar Email</a></li>            
+                    {% endif %}
+                    {% if entity.estado != 'ANULADA'%}
+                    <li class="divider"></li>
+                    <li><a href="{{ path('retencion_anular',{ 'id': entity.id }) }}"><i class="fa fa-times-circle"></i> Anular Retencion</a></li>  
+                    {% endif %}
+                    {% if entity.estado  != 'AUTORIZADO'%}
+                    <li class="divider"></li>
+                    <li><a href="{{ path('retencion_eliminar',{ 'id': entity.id }) }}"><i class="glyphicon glyphicon-trash"></i> Eliminar Retencion</a></li>  
+                    {% endif %}
+            </ul>
+        </div>
+
+    </div>
+{% endblock %}
+{% block content %}
+    <div class="container-fluid factura">
+        {% for flashMessage in app.session.flashbag.get('notice') %}
+            <div class="col-sm-12 alert alert-danger alert-dismissable">
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+                <h4><strong>Ha ocurrido un error al crear la Nota Cr&eacute;dito!</strong></h4>
+                <p>{{ flashMessage }}</p>
+            </div>
+        {% endfor %}
+        {% for flashMessage in app.session.flashbag.get('confirm') %}
+            <div class="col-sm-12 alert alert-success alert-dismissable">
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+                <p>{{ flashMessage }}</p>
+            </div>
+        {% endfor %}
+        <div class="modal fade" id="send-email" tabindex="-1" role="dialog" 
+             aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+                        <button type="button" class="close" 
+                                data-dismiss="modal">
+                            <span aria-hidden="true">&times;</span>
+                            <span class="sr-only">Close</span>
+                        </button>
+                        <h4 class="modal-title" id="myModalLabel">
+                            Enviar Email
+                        </h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="col-sm-12 alert alert-info">
+                            <p>Ingrese el email al cual desea enviar el documento. Para mas de un email separarlo por coma (,) ejemplo: email1@gmail.com,email2@gmail.com</p>
+                        </div>
+                        <form role="form" method="POST" action="{{ path('retencion_enviar_email',{ 'id': entity.id }) }}" id="formEmail">
+                            <div class="form-group">
+                                <label for="Email">Email</label>
+                                <input type="text" class="form-control"
+                                       name="email" id="email" placeholder="Email separados por coma"/>
+                            </div>
+                            <button id="send" type="submit" class="btn btn-default">Enviar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% if entity.mensajes | length >0 and entity.estado != "AUTORIZADO"%}
+            <div class="col-sm-12 alert alert-danger alert-dismissable">
+                <button type="button" class="close" data-dismiss="alert">&times;</button>
+                <h5><strong>Errores ocurrido durante el proceso de envio al SRI!</strong></h5>
+                {% for item in entity.mensajes %}
+                    <p>{{item.mensaje}}</p>
+                    <p>{{item.informacionAdicional}}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <fieldset class="border col-sm-12">
+            <legend class="border">Emisor</legend>
+            <div class="control-group" id="emisor">
+                <div class="col-sm-12"><p class="text-center"><strong>Ruc:</strong> {{entity.emisor.ruc}}</p></div>
+                <div class="col-sm-12 col-md-6"><strong>Raz&oacute;n Social:</strong> {{entity.emisor.razonSocial}}</div>
+                <div class="col-sm-12 col-md-6"><strong>Nombre Comercial:</strong> {%if entity.establecimiento.nombreComercial%}{{entity.establecimiento.nombreComercial}}{%else%}{{entity.emisor.nombreComercial}}{%endif%}</div>
+                <div class="col-sm-12 col-md-6"><strong>Contribuyente Especial:</strong> {{entity.emisor.contribuyenteEspecial}}</div>
+                <div class="col-sm-12 col-md-6"><strong>Obligado Contabilidad:</strong> {{entity.emisor.obligadoContabilidad}}</div>
+                <div class="col-sm-12 col-md-6"><strong>Direcci&oacute;n Matriz:</strong> {{entity.emisor.direccionMatriz}}</div>
+                <div class="col-sm-12 col-md-6"><strong>Direcci&oacute;n Establecimiento:</strong> {{entity.establecimiento.direccion}}</div>
+            </div>
+        </fieldset>
+
+        <fieldset class="border  col-sm-12 ">
+            <legend class="border">Comprobante</legend>
+            <div class="control-group" id="comprobante">
+                <div class="col-sm-12 col-md-6"><strong>Estado: </strong><strong><span class="{%if entity.estado == 'CREADA'%}creada{%elseif entity.estado == 'AUTORIZADO'%}autorizada{%else%} error {%endif%}">{{entity.estado}}</span></strong></div>
+                <div class="col-sm-12 col-lg-9"><strong>N&uacute;mero Autorizaci&oacute;n:</strong> {{entity.numeroAutorizacion}}</div>
+                <div class="col-sm-12 col-md-6"><strong>Ambiente:</strong> {% if entity.ambiente == 1%} Pruebas {% else %} Producci&oacute;n {% endif %}</div>
+                <div class="col-sm-12 col-md-6"><strong>Tipo Emisi&oacute;n:</strong> {% if entity.tipoEmision == 1%} Emisi&oacute;n Normal {% else %} Emisi&oacute;n por Indisponibilidad del Sistema {% endif %}</div>
+                <div class="col-sm-12 col-md-6"><strong>Fecha Emisi&oacute;n:</strong>{{entity.fechaEmision |date('d/m/Y')}}</div>
+                <div class="col-sm-12 col-md-6"><strong>Periodo Fiscal: </strong>{{entity.periodoFiscal}}</div>
+                <div class="col-sm-12"><p class="text-center"><strong>Clave Acceso</strong></p></div>
+                <div class="col-sm-12 claveAcceso"><p class="text-center" >{{entity.claveAcceso}}</p></div>
+            </div>
+        </fieldset>
+
+        <fieldset class="border col-sm-12">
+
+            <legend class="border">Sujeto Retenido</legend>
+
+            <div class="form-group">
+                <input type="text" id="id" class="form-control hidden" name="id">
+                <div class="col-md-6">
+                    <strong>Nombre: </strong>{{entity.cliente.nombre}}
+                </div>
+                <div class="col-md-6">
+                    <strong>Celular: </strong>{{entity.cliente.celular}}
+                </div>
+                <div class="col-md-6">
+                    <strong>Email: </strong>{{entity.cliente.correoElectronico}}
+                </div>
+                <div class="col-md-6">
+                    <strong>Identificaci&oacute;n: </strong>{{entity.cliente.identificacion}}
+                </div>
+                <div class="col-md-6">
+                    <strong>Direcci&oacute;n: </strong>{{entity.cliente.direccion}}
+                </div>
+            </div>
+        </fieldset>
+        <legend class="border">Detalle Comprobante Retención </legend>
+        <div class="dataTable_wrapper table-responsive col-lg-12">  
+            <table class="table table-striped table-bordered table-hover" id="productos">
+                <thead>
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Cod. Reten</th>
+                        <th>%</th>
+                        <th>Base Imp.</th>
+                        <th>Total</th>
+                        <th>Documento No.</th>
+                        <th>Tipo Doc</th>
+                        <th>Fecha Doc</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in entity.impuestos%}
+                        <tr>
+                            <td>{% if item.codigo == "1"%}RENTA{% elseif item.codigo == "2" %}IVA{% elseif item.codigo == "6" %}ISD{%endif%}</td>
+                            <td>{{item.codigoRetencion}}</td>
+                            <td>{{item.porcentajeRetener}}</td>
+                            <td>{{item.baseImponible}}</td>
+                            <td>{{item.valorRetenido}}</td>
+                            <td>{{item.numDocSustento}}</td>
+                            <td>{% if item.codDocSustento == "01"%}FACTURA{% elseif item.codDocSustento == "05" %}NOTA DEBITO{% elseif item.codDocSustento == "03" %}LIQ. COMPRA{%endif%}</td>
+                            <td>{{item.fechaEmisionDocSustento |date('d/m/Y')}}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>  
+    </div>
+
+{% endblock %}
+{% block javascript %}
+    <script>
+        $('#send').click(function () {
+            $('#send-email').modal('toggle');
+        });
+    </script>
+{% endblock %}

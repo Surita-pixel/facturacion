@@ -1,0 +1,1317 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+{% block css %}
+    <!-- DataTables CSS -->
+    <link href="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.css')}}" rel="stylesheet">
+    <!-- DataTables Responsive CSS -->
+    <link href="{{asset('recursos/bower_components/datatables-responsive/css/dataTables.responsive.css')}}" rel="stylesheet">
+    <style>
+        #snackbar {
+        visibility: hidden;
+        min-width: 250px;
+        margin-left: -125px;
+        background-color: #dff0d8;
+        color: #3c763d;
+        text-align: center;
+        border-radius: 2px;
+        padding: 16px;
+        position: fixed;
+        z-index: 1;
+        left: 80%;
+        bottom: 20px;
+        font-size: 17px;
+        }
+
+        #snackbar.show {
+        visibility: visible;
+        -webkit-animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        @-webkit-keyframes fadein {
+        from {bottom: 0; opacity: 0;} 
+        to {bottom: 30px; opacity: 1;}
+        }
+
+        @keyframes fadein {
+        from {bottom: 0; opacity: 0;}
+        to {bottom: 30px; opacity: 1;}
+        }
+
+        @-webkit-keyframes fadeout {
+        from {bottom: 30px; opacity: 1;} 
+        to {bottom: 0; opacity: 0;}
+        }
+
+        @keyframes fadeout {
+        from {bottom: 30px; opacity: 1;}
+        to {bottom: 0; opacity: 0;}
+        }
+        .autocomplete {
+            /*the container must be positioned relative:*/
+            position: relative;
+            display: inline-block;
+        }
+        input {
+        border: 1px solid transparent;
+        background-color: #f1f1f1;
+        padding: 10px;
+        font-size: 16px;
+        }
+        input[type=text] {
+        background-color: #f1f1f1;
+        width: 100%;
+        }
+        input[type=submit] {
+        background-color: DodgerBlue;
+        color: #fff;
+        }
+        .autocomplete-items {
+        position: absolute;
+        border: 1px solid #d4d4d4;
+        border-bottom: none;
+        border-top: none;
+        z-index: 99;
+        /*position the autocomplete items to be the same width as the container:*/
+        top: 100%;
+        left: 0;
+        right: 0;
+        }
+        .autocomplete-items div {
+        padding: 10px;
+        cursor: pointer;
+        background-color: #fff;
+        border-bottom: 1px solid #d4d4d4;
+        }
+        .autocomplete-items div:hover {
+        /*when hovering an item:*/
+        background-color: #e9e9e9;
+        }
+        .autocomplete-active {
+        /*when navigating through the items using the arrow keys:*/
+        background-color: DodgerBlue !important;
+        color: #ffffff;
+        }
+    </style>
+{% endblock %}
+{% block panel_title %}
+    <i class="fa fa-bar-chart-o fa-fw"></i> Reporte
+{% endblock %}
+
+{% block content %}
+    <!-- Modal -->
+    <div class="modal fade" id="realizarpago" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header">
+                    <button type="button" class="close" 
+                                    data-dismiss="modal">
+                        <span aria-hidden="true">&times;</span>
+                        <span class="sr-only">Close</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form role="form" method="POST" id="fvalida" name="fvalida">
+                        <input class="hidden" name="idfactura"  id="idfactura">
+                        <div class="form-group">
+                            <label class="col-form-label" for="fecha">Fecha de Pago:</label>
+                            <input class="form-control" name="fecha" id="fecha">
+                            <p style="color:red" id="mensajefecha"></p>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="saldo">Saldo Pendiente:</label>
+                            <input class="form-control" id="saldo" name="saldo" readonly="" type="text" value="">
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="abono">Valor a pagar:</label>
+                            <input class="form-control" name="abono" id="abono" type="text" value="0">
+                            <p style="color:red" id="mensajeabono"></p>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="ultimo_saldo">Nuevo saldo:</label>
+                            <input class="form-control" id="ultimo_saldo" name="ultimo_saldo" readonly="" type="text" value="">
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="fechavence">Fecha Vence Cr&eacute;dito:</label>
+                            <input class="form-control" name="fechavence" id="fechavence" type="date">
+                            <p style="color:red" id="mensajefechavence"></p>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="medio_pago">Medio de Pago:</label>
+                            <select class="form-control select2" id="medio_pago" name="medio_pago">
+                                <option value="SIN UTILIZACION DEL SISTEMA FINANCIERO">SIN UTILIZACION DEL SISTEMA FINANCIERO</option>
+                                <option value="COMPENSACIÓN DE DEUDAS">COMPENSACIÓN DE DEUDAS</option>
+                                <option value="TARJETA DE DÉBITO">TARJETA DE DÉBITO</option>
+                                <option value="DINERO ELECTRÓNICO">DINERO ELECTRÓNICO</option>
+                                <option value="TARJETA PREPAGO">TARJETA PREPAGO</option>
+                                <option value="TARJETA DE CRÉDITO">TARJETA DE CRÉDITO</option>
+                                <option value="OTROS CON UTILIZACION DEL SISTEMA FINANCIERO">OTROS CON UTILIZACION DEL SISTEMA FINANCIERO</option>
+                                <option value="ENDOSO DE TÍTULOS">ENDOSO DE TÍTULOS</option>
+                                <option value="0" selected>Seleccione una opci&oacute;n</option>
+                            </select>
+                            <p style="color:red" id="mensajemedio_pago"></p>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="referencia">Número de Referencia (Opcional):</label>
+                            <input class="form-control" id="referencia" name="referencia" type="text" value="">
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="numero_autorizacion">Número de autorización (Opcional):</label>
+                            <input class="form-control" id="numero_autorizacion" name="numero_autorizacion" type="text" value="" readonly="">
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="num_retencion">Número de Retención (Opcional):</label>
+                            <input class="form-control" id="num_retencion" name="num_retencion" type="text" value="">
+                        </div>
+                        <input type="submit" class="hidden"></input>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary" id="guardarpago" onclick="valida_envia()">Guardar Pago</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal -->
+    <div class="modal fade" id="verpagos" role="dialog">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">Pagos Realizados</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table id="table_pagosrealizados" class="display table table-striped table-bordered" style="width:110%">
+                            <thead>
+                                <tr>
+                                    <th>FECHA</th>
+                                    <th>MEDIO DE PAGO</th>
+                                    <th>VALOR</th>
+                                    <th>REFERENCIA</th>
+                                    <th>#AUTORIZACIÓN</th>
+                                    <th>#RETENCIÓN</th>
+                                    <th style="padding: 5px;">Opciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal -->
+    <div class="modal fade" id="verpagosedit" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header">
+                    <button type="button" class="close" 
+                                    data-dismiss="modal">
+                        <span aria-hidden="true">&times;</span>
+                        <span class="sr-only">Close</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form role="form" method="POST" id="fvalidaedit" name="fvalidaedit">
+                        <input type="hidden" id="idpagoedit" name="idpagoedit">
+                        <div class="form-group">
+                            <label class="col-form-label" for="fechaedit">Fecha de Pago:</label>
+                            <input class="form-control" name="fechaedit" type="date" id="fechaedit">
+                            <p style="color:red" id="mensajefechaedit"></p>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="saldoedit">Saldo Pendiente:</label>
+                            <input class="form-control" id="saldoedit" name="saldoedit" readonly="" type="text" value="">
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="abonoedit">Valor a pagar:</label>
+                            <input class="form-control" name="abonoedit" id="abonoedit" readonly="" type="text" value="0">
+                            <p style="color:red" id="mensajeabonoedit"></p>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="ultimo_saldoedit">Nuevo saldo:</label>
+                            <input class="form-control" id="ultimo_saldoedit" name="ultimo_saldoedit" readonly="" type="text" value="">
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="fechavenceedit">Fecha Vence Cr&eacute;dito:</label>
+                            <input class="form-control" name="fechavenceedit" type="date" id="fechavenceedit">
+                            <p style="color:red" id="mensajefechavenceedit"></p>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="medio_pagoedit">Medio de Pago:</label>
+                            <select class="form-control select2" id="medio_pagoedit" name="medio_pagoedit">
+                                 <option value="SIN UTILIZACION DEL SISTEMA FINANCIERO">SIN UTILIZACION DEL SISTEMA FINANCIERO</option>
+                                <option value="COMPENSACIÓN DE DEUDAS">COMPENSACIÓN DE DEUDAS</option>
+                                <option value="TARJETA DE DÉBITO">TARJETA DE DÉBITO</option>
+                                <option value="DINERO ELECTRÓNICO">DINERO ELECTRÓNICO</option>
+                                <option value="TARJETA PREPAGO">TARJETA PREPAGO</option>
+                                <option value="TARJETA DE CRÉDITO">TARJETA DE CRÉDITO</option>
+                                <option value="OTROS CON UTILIZACION DEL SISTEMA FINANCIERO">OTROS CON UTILIZACION DEL SISTEMA FINANCIERO</option>
+                                <option value="ENDOSO DE TÍTULOS">ENDOSO DE TÍTULOS</option>
+                                <option value="0" selected>Seleccione una opci&oacute;n</option>
+                            </select>
+                            <p style="color:red" id="mensajemedio_pagoedit"></p>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="referenciaedit">Número de Referencia (Opcional):</label>
+                            <input class="form-control" id="referenciaedit" name="referenciaedit" type="text" value="">
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="numero_autorizacionedit">Número de autorización (Opcional):</label>
+                            <input class="form-control" id="numero_autorizacionedit" name="numero_autorizacionedit" type="text" value="" readonly="">
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="num_retencionedit">Número de Retención (Opcional):</label>
+                            <input class="form-control" id="num_retencionedit" name="num_retencionedit" type="text" value="">
+                        </div>
+                        <input type="submit" class="hidden"></input>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary" id="guardarpagoedit" onclick="valida_enviaedit()">Guardar Pago</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pagototal-->
+    <div class="modal fade" id="pagototal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header">
+                    <button type="button" class="close" 
+                                    data-dismiss="modal">
+                        <span aria-hidden="true">&times;</span>
+                        <span class="sr-only">Close</span>
+                    </button>
+                    <h4 class="modal-title">Realizar Pago Total</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <div id="mensajepagototalmodal">
+
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="dataTable_wrapper table-responsive col-lg-12">  
+                                <table class="table table-striped table-bordered table-hover" id="pagototal-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Id</th>
+                                            <th>No.</th>
+                                            <th>Fecha Emisi&oacute;n</th>
+                                            <th>Cliente</th>
+                                            <th>Total</th>
+                                            <th>Abono</th>
+                                            <th>Saldo</th>
+                                            <th>Estado</th>
+                                            <th><input type="checkbox" id="selectAll"> Seleccionar Todos</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div class="col-sm-12" style="font-size:15px">
+                            <div class="col-xs-10 col-sm-8 text-right">Total Saldo Seleccionado</div>
+                            <div class="col-xs-2 col-sm-4">
+                                <strong><span id="totalSaldo">0.00</span></strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary" id="guardarpagototal">Guardar Pago Total</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pagototal-->
+    <div class="modal fade" id="historialpagototal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header">
+                    <button type="button" class="close" 
+                                    data-dismiss="modal">
+                        <span aria-hidden="true">&times;</span>
+                        <span class="sr-only">Close</span>
+                    </button>
+                    <h4 class="modal-title">Historial Pagos Totales</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="dataTable_wrapper table-responsive col-lg-12">  
+                                <table class="table table-striped table-bordered table-hover" id="historialpagototal-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Id</th>
+                                            <th>Fecha </th>
+                                            <th>Nro de Compras Pagadas</th>
+                                            <th>Valor Total</th>
+                                            <th>Opciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {#<div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary" id="guardarpagototal">Guardar Pago Total</button>
+                </div>#}
+            </div>
+        </div>
+    </div>
+
+  <!--  <div class="row">
+        <div class="col-xs-12">
+            <div class="control-group">
+                <div class="form-group col-sm-4 col-sm-offset-8 text-right" style="margin-top:20px">
+                    <button class="btn btn-success" onclick="PagoTotal()" title="Generar Pago Total">
+                        <i class="fa fa-search"> </i> Generar Pago Total
+                    </button>
+
+                    <button class="btn btn-info" onclick="HistorialPagoTotal()" title="Historial">
+                        <i class="fa fa-history"> </i> Historial Pagos Totales
+                    </button>
+                </div>
+            </div>
+        </div> -->
+        <div class="col-xs-12">
+            <div id="mensajepagototal">
+
+            </div>
+        </div>
+        <div class="col-xs-12">
+            <div class="control-group">
+                {#<form action="{{path('comprobante_excel')}}" name = "reporte" id = "reporte" method="GET">#}
+                    <div class="form-group col-sm-2">
+                        <label for="fechaInicial">Desde</label>
+                        <input class="form-control input-sm" type="text" id="fechaInicial" size="8" name="fechaInicial" autocomplete="off"/>
+                    </div>
+                    <div class="form-group col-sm-2">
+                        <label for="fechaFinal">Hasta</label>
+                        <input class="form-control input-sm" type="text" id="fechaFinal" size="8" name="fechaFinal" autocomplete="off"/>
+                    </div>
+                    <div class="form-group col-sm-4">
+                        <label for="cliente">Proveedor</label>
+                        {#<select class="form-control input-sm" id="cliente" name="cliente">
+                            <option value="" selected>Seleccione un Proveedor</option>
+                        </select>#}<br>
+                        <div class="autocomplete" style="width:300px;">
+                            <input id="cliente" type="text" name="myCountry" placeholder="Proveedor" class="form-control" autocomplete="off">
+                            <input type="hidden" id="cliente_id" name="cliente_id">
+                        </div>
+                    </div>
+                    <div class="form-group col-sm-4" style="margin-top:20px">
+                        <button class="btn btn-primary" onclick="Botonconsulta()" title="Filtrar"><i class="fa fa-search" > </i>Consultar</button>
+                        <button class="btn btn-danger" onclick="Botoneliminarconsulta()" title="Eliminar Filtro"><i class="fa fa-filter" > </i> X </button>
+                    </div>
+                    <input type="hidden" name="filtro" id="filtro">
+            </div>
+        </div>
+    </div>
+    <br/>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="dataTable_wrapper table-responsive col-lg-12">  
+                <table class="table table-striped table-bordered table-hover" id="factura-table">
+                    <thead>
+                        <tr>
+                            <th>Opciones</th>
+                            <th>Id</th>
+                            <th>No.</th>
+                            <th>Fecha Emisi&oacute;n</th>
+                            <th>Proveedor</th>
+                            <th>Total</th>
+                            <th>Abono</th>
+                            <th>Saldo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="snackbar">    
+        <div class="toast-header">
+            <strong class="mr-auto">Notificaci&oacute;n</strong>
+            {#<small>11 mins ago</small>#}
+            <button type="button" class="ml-2 mb-1 close" data-dismiss="toast" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="toast-body">
+                El Pago se ah Registrado Correctamente
+        </div>
+        <!--<div class="alert alert-success" role="alert">
+            <h4 class="alert-heading">Well done!</h4>
+            <p>Aww yeah, you successfully read this important alert message. This example text is going to run a bit longer so that you can see how spacing within an alert works with this kind of content.</p>
+            <hr>
+            <p class="mb-0">Whenever you need to, be sure to use margin utilities to keep things nice and tidy.</p>
+        </div>-->
+    </div>
+{% endblock %}
+{% block javascript %}
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/dt-1.12.1/datatables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.12.1/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/2.2.3/css/buttons.dataTables.min.css" />
+    <script type="text/javascript" src="https://cdn.datatables.net/v/dt/dt-1.12.1/datatables.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/dataTables.buttons.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.html5.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.print.min.js"></script>
+
+    <script src="{{asset('recursos/bower_components/datatables/media/js/jquery.dataTables.min.js')}}"></script>
+    <script src="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.min.js')}}"></script>
+    <script src="{{asset('recursos/js/script.js')}}"></script>
+    <script>
+        function autocomplete(inp, arr) {
+            var currentFocus;
+            inp.addEventListener("input", function(e) {
+                var a, b, i, val = this.value;
+                closeAllLists();
+                if (!val) { return false; }
+                currentFocus = -1;
+                a = document.createElement("DIV");
+                a.setAttribute("id", this.id + "autocomplete-list");
+                a.setAttribute("class", "autocomplete-items");
+                this.parentNode.appendChild(a);
+                for (i = 0; i < arr.length; i++) {
+                    // Comparar tanto nombre como identificación
+                    let nombre = arr[i].nombre;
+                    let identificacion = arr[i].identificacion;
+                    if (nombre.substr(0, val.length).toUpperCase() == val.toUpperCase() || 
+                        identificacion.substr(0, val.length).toUpperCase() == val.toUpperCase()) {
+                        
+                        b = document.createElement("DIV");
+                        b.innerHTML = "<strong>" + nombre.substr(0, val.length) + "</strong>";
+                        b.innerHTML += nombre.substr(val.length) + " - " + identificacion;
+                        b.innerHTML += "<input type='hidden' value='" + nombre + "'>";
+                        b.addEventListener("click", function(e) {
+                            inp.value = this.getElementsByTagName("input")[0].value;
+                            document.getElementById("cliente_id").value = buscarIdPorNombre(arr, inp.value);
+                            closeAllLists();
+                        });
+                        a.appendChild(b);
+                    }
+                }
+            });
+
+            inp.addEventListener("keydown", function(e) {
+                var x = document.getElementById(this.id + "autocomplete-list");
+                if (x) x = x.getElementsByTagName("div");
+                if (e.keyCode == 40) {
+                    currentFocus++;
+                    addActive(x);
+                } else if (e.keyCode == 38) {
+                    currentFocus--;
+                    addActive(x);
+                } else if (e.keyCode == 13) {
+                    e.preventDefault();
+                    if (currentFocus > -1) {
+                        if (x) x[currentFocus].click();
+                    }
+                }
+            });
+
+            function addActive(x) {
+                if (!x) return false;
+                removeActive(x);
+                if (currentFocus >= x.length) currentFocus = 0;
+                if (currentFocus < 0) currentFocus = (x.length - 1);
+                x[currentFocus].classList.add("autocomplete-active");
+            }
+
+            function removeActive(x) {
+                for (var i = 0; i < x.length; i++) {
+                    x[i].classList.remove("autocomplete-active");
+                }
+            }
+
+            function closeAllLists(elmnt) {
+                var x = document.getElementsByClassName("autocomplete-items");
+                for (var i = 0; i < x.length; i++) {
+                    if (elmnt != x[i] && elmnt != inp) {
+                        x[i].parentNode.removeChild(x[i]);
+                    }
+                }
+            }
+            
+            document.addEventListener("click", function (e) {
+                closeAllLists(e.target);
+            });
+        }
+        
+        let arrayproveedores = [];
+        let objetoproveedores = [];
+        //Listar Proveedores al select 
+        $.ajax({
+                url: "{{ path('obtener_proveedores') }}",
+                context: document.body,
+                method:'POST'//,
+                //data: { id: valor}
+        }).done(function(response) {
+            if (response.length === 0) {
+                $( "#cliente" ).append(`<option selected>Sin datos</option>`); 
+            } else {
+                arr = jQuery.map(response, function(n, i) {
+                    arrayproveedores.push({ id: n[0], nombre: n[1], identificacion: n[2] });
+                });
+                autocomplete(document.getElementById("cliente"), arrayproveedores);
+            }
+        });
+        // Función para buscar el ID por nombre en un array de objetos
+        function buscarIdPorNombre(array, nombre) {
+            let objeto = array.find(elemento => elemento.nombre === nombre);
+            return objeto ? objeto.id : null; // Devuelve el ID si lo encuentra, o null si no
+        }
+
+        $('#abono').on('input', function () { 
+            this.value = this.value.replace(/[^0-9.]/g,'');
+        });
+                            
+                            var oTable = $("#factura-table").DataTable({
+                                dom: 'Bfrtip',
+                                buttons: [
+                                    'copy', 'csv', 'excel', 'pdf', 'print'
+                                ],
+                                columnDefs: [
+                                    {
+                                        targets: 0,
+                                        render: function (data, type, row) {
+                                            return "<button class='btn btn-sm fa-lg' onclick='abrirverpagos("+row[1]+")' title='Ver Pagos'><i class='fa fa-eye'></i></button> <button class='btn btn-sm fa-lg' onclick='AgregarPago("+row[1]+")' title='Agregar Pago'><i class='fa fa-plus-circle'></i></button>";
+                                        }
+                                    },
+                                    {
+                                        targets: 2,
+                                        render: function (data, type, row) {
+                                            // Protocolo (http:// o https://)
+                                            var protocol = window.location.protocol;
+                                            // Host (nombre del dominio)
+                                            var host = window.location.host;
+
+                                            var rutaurl = protocol + '//'+host+'/app.php/comprobantes/compra/'+ row[1];
+                                            //return "<a href='http://localhost:8000/comprobantes/factura/" + row[1] + "'>" + data + "</a>";
+                                            return "<a href='"+rutaurl+"'>" + data + "</a>";
+                                        }
+                                    }
+                                ],
+                                responsive: true,
+                                autoWidth: false,
+                                ajax: {
+                                    url: "{{ path('reportecomprasxpagar') }}",
+                                    type: "GET",
+                                    dataSrc: function(json) {
+                                        return json.data;
+                                    }
+                                },
+                                processing: true,
+                                serverSide: true,
+                                bSort: false,
+                                lengthMenu: [[20, 30, 50], [20, 30, 50]],
+                                language: {
+                                    processing: "Procesando...",
+                                    lengthMenu: "Mostrar _MENU_",
+                                    zeroRecords: "No se encontraron resultados",
+                                    emptyTable: "Ningún dato disponible en esta tabla",
+                                    info: "Mostrando del _START_ al _END_ de _TOTAL_ registros",
+                                    infoEmpty: "Mostrando del 0 al 0 de un total de 0 registros",
+                                    infoFiltered: "(filtrado de un total de _MAX_ registros)",
+                                    search: "Buscar:",
+                                    loadingRecords: "Cargando...",
+                                    paginate: {
+                                        first: "Primero",
+                                        last: "Último",
+                                        next: "Siguiente",
+                                        previous: "Anterior"
+                                    },
+                                    aria: {
+                                        sortAscending: ": Activar para ordenar la columna de manera ascendente",
+                                        sortDescending: ": Activar para ordenar la columna de manera descendente"
+                                    }
+                                }
+                            });
+
+                            $('#factura-table_filter input').unbind();
+                            $('#factura-table_filter input').bind('keyup', function (e) {
+                                if (e.keyCode == 13) {
+                                    var fechaInicial = $("#fechaInicial").val();
+                                    var fechaFinal = $("#fechaFinal").val();
+                                    //var cliente = $("#cliente").val();
+                                    //clave = buscarIdPorNombre(objetoproveedores, cliente);
+                                    var cliente = $("#cliente_id").val();
+                                    var cadena = "";
+                                    if (fechaInicial != "" && fechaFinal != "" && cliente != "") {
+                                        cadena = fechaInicial + "&" + fechaFinal + "&" + cliente + "&";
+                                    }
+
+                                    oTable.fnFilter(cadena + $(this).val());
+                                }
+                            });
+                            oTable.on('search.dt', function () {
+                                var datos = $('#factura-table_filter input').val().split("&");
+                                if (datos.length == 3) {
+                                    $('#factura-table_filter input').val(datos[2]);
+                                }
+                            });
+
+                            function busqueda() {
+                                var fechaInicial = $("#fechaInicial").val();
+                                var fechaFinal = $("#fechaFinal").val();
+                                //var cliente = $("#cliente").val();
+                                //clave = buscarIdPorNombre(objetoproveedores, cliente);
+                                var cliente = $("#cliente_id").val();
+
+                                var cadena = "";
+                                if (fechaInicial != "" && fechaFinal != "" && cliente != "") {
+                                    cadena = fechaInicial + "&" + fechaFinal + "&" + cliente + "&";
+                                    oTable.fnFilter(cadena + $('#factura-table_filter input').val());
+                                }
+                                if (fechaInicial == "" && fechaFinal == "" && cliente == "") {
+                                    oTable.fnFilter($('#factura-table_filter input').val());
+                                }
+
+                            }
+
+                            function Botonconsulta(){
+                                var fechaInicial = $("#fechaInicial").val();
+                                var fechaFinal = $("#fechaFinal").val();
+                                //var cliente = $("#cliente").val();
+                                //clave = buscarIdPorNombre(objetoproveedores, cliente);
+                                var cliente = $("#cliente_id").val();
+
+                                var cadena = "";
+                                // Verificar si se proporcionan ambas fechas
+                                if (fechaInicial !== "" && fechaFinal !== "" && cliente !== "") {
+                                    // Construir la cadena de filtro con las fechas
+                                    cadena = fechaInicial + "&" + fechaFinal + "&" + cliente + "&";
+                                }
+                                if (cliente !== "") {
+                                    // Construir la cadena de filtro con las fechas
+                                    cadena = cliente + "&";
+                                }
+                                // Aplicar el filtro a la tabla DataTables
+                                //oTable.fnFilter(cadena + $('#factura-table_filter input').val());
+                                oTable.search(cadena + $('#factura-table_filter input').val()).draw();
+
+                                $('#factura-table_filter input').val('')
+                                // Actualizar la vista de la tabla
+                                //oTable.fnDraw();
+                            }
+
+                            function Botoneliminarconsulta(){
+                                $('#factura-table_filter input').val('')
+                                //alert('entra')
+                                $("#fechaFinal").val('');
+                                $("#fechaInicial").val('');
+                                $("#cliente").val('');
+                                var fechaInicial = '';
+                                var fechaFinal = '';
+                                var cliente = '';
+                                
+                                
+                                var cadena = "";
+                                if (fechaInicial !== "" && fechaFinal !== "" && cliente !== "") {
+                                    cadena = fechaInicial + "&" + fechaFinal + "&" + cliente + "&";
+                                }
+                                oTable.search(cadena + $('#factura-table_filter input').val()).draw();
+                            }
+
+    function myFunction() {
+        var x = document.getElementById("snackbar");
+        x.className = "show";
+        setTimeout(function(){ x.className = x.className.replace("show", ""); }, 6000);
+    }
+
+    function abrirverpagos(id){
+            $('#table_pagosrealizados > tbody').empty();
+            $.ajax({
+                url: "{{ path('buscar_pagoscompra') }}",
+                context: document.body,
+                method:'POST',
+                data: { id: id}
+            }).done(function(response) {
+                if (response.length === 0) {
+                    $('#table_pagosrealizados > tbody:last').append('<tr>'
+                                +'<td align="center" colspan="7"><strong>SIN PAGOS REALIZADOS</strong></td>'
+                            +'</tr>');  
+                }else{
+                    total = 0;
+                    arr = jQuery.map( response, function( n, i ) {                                    
+                        if(i != null){
+                                $('#table_pagosrealizados > tbody:last').append('<tr>'
+                                    +'<td>'+n[0]+'</td>'
+                                    +'<td align="center"> '+n[1] +'</td>'
+                                    +'<td align="right"><strong>$ '+ n[2] +'</strong></td>'
+                                    +'<td align="right"><strong>'+ n[3] +'</strong></td>'
+                                    +'<td align="right"><strong>'+ n[4] +'</strong></td>'
+                                    +'<td align="right"><strong>'+ n[5] +'</strong></td>'
+                                    +'<td align="left" style="padding: 5px;">'
+                                        //+'<a class="btn" onclick="ImprimirPago(&quot;eyJpdiI6IkhjVGFSdFJmaWg2U3ZYK0JmRjhVVHc9PSIsInZhbHVlIjoiWEl5cVVSc0tzNUNHeDY1QWxGUXgwQT09IiwibWFjIjoiODA0ZGJkNTBmOTJhN2E1ZTZkM2FiOWZlZjQzN2VlNmVlMTg5ZTA1OTdiZmVlNzdiYTEzNDI4MzgwOTRhYjk4NyJ9&quot;)" data-toggle="tooltip" data-placement="top" title="Imprimir"><i class="fa fa-print text-success"></i></a>'
+                                        + '<a class="btn" target="_blank" href="/app.php/comprobantes/compra/ticket_cuentasxpagar_compra/'+n[6]+'" title="Imprimir" ><i class="fa fa-print text-success"></i></a>'
+                                        + '<a class="btn" target="_blank" href="/app.php/comprobantes/compra/ticket_cuentasxpagar_compra_pdf/'+n[6]+'" title="Imprimir" ><i class="fa fa-file-pdf-o text-danger"></i></a>'
+                                        +'<a class="btn" onclick="modalEditarpagos('+ n[6] +');" data-toggle="tooltip" data-placement="top" title="Editar Pago"><i class="fa fa-pencil text-warning"></i></a>'
+                                    +'</td>');
+                                    console.log(n[2])
+                                    valor = parseFloat(n[2]);
+                                    total += valor;
+                                                                
+                        }
+                    });
+                    $('#table_pagosrealizados > tbody:last').append('<tr>'
+                                +'<td align="center" colspan="2"><strong>TOTAL</strong></td>'
+                                +'<td align="right">$ '+ total.toFixed(2) +'</td>'
+                                +'<td colspan="4"></td>'
+                            +'</tr>');   
+                }
+            });
+            $("#verpagos").modal("show");
+    }
+    function modalEditarpagos(id){
+            //$('#verpagos').modal('toggle');
+            $("#verpagosedit").modal("show");
+            $.ajax({
+                url: "{{ path('buscarpagosporidcompra') }}",
+                context: document.body,
+                method:'POST',
+                data: { id: id}
+            }).done(function(response) { 
+                var aDatacodigo = response;
+                console.log(aDatacodigo);
+                if (aDatacodigo.length == 0) {
+                    alert('no hay ningun edit')
+                }
+                if(aDatacodigo != 0){
+
+                    var fecha = new Date(aDatacodigo[0][1]);
+                    const formatear = f =>{
+                        const año = f.getFullYear();
+                        const mes = ("0" + (f.getMonth()+1)).substr(-2);
+                        const dia = ("0" + f.getDate()).substr(-2);
+                        return `${año}-${mes}-${dia}`
+                    }
+                    $('#fechaedit').val(formatear(fecha));
+                    $('#saldoedit').val(aDatacodigo[0][2]);
+                    $('#abonoedit').val(aDatacodigo[0][3]);
+                    $('#ultimo_saldoedit').val(aDatacodigo[0][4]);
+                    $('#medio_pagoedit').val(aDatacodigo[0][5]);
+                    $('#referenciaedit').val(aDatacodigo[0][6]);
+                    $('#numero_autorizacionedit').val(aDatacodigo[0][7]);
+                    $('#num_retencionedit').val(aDatacodigo[0][8]);
+                    $('#idpagoedit').val(aDatacodigo[0][0]);
+                    var fechavence = new Date(aDatacodigo[0][9]);
+                    const formatearv = fv =>{
+                        const añov = fv.getFullYear();
+                        const mesv = ("0" + (fv.getMonth()+1)).substr(-2);
+                        const diav = ("0" + fv.getDate()).substr(-2);
+                        return `${añov}-${mesv}-${diav}`
+                    }
+                    $('#fechavenceedit').val(formatearv(fechavence));
+                    console.log(aDatacodigo[0][7]);
+                }
+            });
+    }
+
+    function valida_envia(){
+            //alert('entraaca')
+            //valido el nombre
+            if (document.fvalida.fecha.value.length == 0){
+                $('#mensajefecha').text('Digite la Fecha');
+                document.fvalida.fecha.focus()
+                return 0;
+            }else{
+                $('#mensajefecha').text('');
+            }
+            if (document.fvalida.fechavence.value.length == 0){
+                $('#mensajefechavence').text('Digite la Fecha');
+                document.fvalida.fecha.focus()
+                return 0;
+            }else{
+                $('#mensajefechavence').text('');
+            }
+            if (document.fvalida.medio_pago.value == 0){
+                $('#mensajemedio_pago').text('Seleccione un metodo de Pago');
+                    document.fvalida.medio_pago.focus();
+                    return 0;
+            }else{
+                $('#mensajemedio_pago').text('');
+            }
+            
+            //alert("Muchas gracias por enviar el formulario");
+            //document.fvalida.submit();
+            //console.log('envia formulario');
+
+            var fecha = $('#fecha').val();
+            var fechavence = $('#fechavence').val();
+            var saldo = $('#saldo').val();
+            var abono = $('#abono').val();
+            var ultimo_saldo = $('#ultimo_saldo').val();
+            var medio_pago = $('#medio_pago').val();
+            var referencia = $('#referencia').val();
+            var numero_autorizacion = $('#numero_autorizacion').val();
+            var num_retencion = $('#num_retencion').val();
+            var idfactura = $('#idfactura').val();
+            $.ajax({
+                url: '{{path('agregarnuevopagocompra')}}',
+                type: 'post',
+                data: {idfactura:idfactura, fecha:fecha, fechavence:fechavence, saldo:saldo, abono:abono, ultimo_saldo:ultimo_saldo, medio_pago:medio_pago, referencia:referencia, numero_autorizacion:numero_autorizacion, num_retencion:num_retencion},
+                success: function(data) {
+                    $('#realizarpago').modal('toggle');
+                    myFunction();
+                    location.reload();
+                }
+            });
+        }
+
+    function valida_enviaedit(){
+            //alert('entraaca')
+            //valido el nombre
+            if (document.fvalidaedit.fechaedit.value.length == 0){
+                $('#mensajefechaedit').text('Digite la Fecha');
+                document.fvalidaedit.fechaedit.focus()
+                return 0;
+            }else{
+                $('#mensajefechaedit').text('');
+            }
+            if (document.fvalidaedit.fechavenceedit.value.length == 0){
+                $('#mensajefechavenceedit').text('Digite la Fecha de Vencimiento');
+                document.fvalidaedit.fechaedit.focus()
+                return 0;
+            }else{
+                $('#mensajefechavenceedit').text('');
+            }
+            if (document.fvalidaedit.medio_pagoedit.value == 0){
+                $('#mensajemedio_pagoedit').text('Seleccione un metodo de Pago');
+                    document.fvalidaedit.medio_pagoedit.focus();
+                    return 0;
+            }else{
+                $('#mensajemedio_pagoedit').text('');
+            }
+            
+            //alert("Muchas gracias por enviar el formulario");
+            //document.fvalida.submit();
+            console.log('formulariolleo');
+
+            var fecha = $('#fechaedit').val();
+            var fechavence = $('#fechavenceedit').val();
+            var saldo = $('#saldoedit').val();
+            var abono = $('#abonoedit').val();
+            var ultimo_saldo = $('#ultimo_saldoedit').val();
+            var medio_pago = $('#medio_pagoedit').val();
+            var referencia = $('#referenciaedit').val();
+            var numero_autorizacion = $('#numero_autorizacionedit').val();
+            var num_retencion = $('#num_retencionedit').val();
+            var idpago = $('#idpagoedit').val();
+            //alert(idpago)
+            $.ajax({
+                url: '{{path('editarpagocompra')}}',
+                type: 'post',
+                data: {idpago:idpago, fecha:fecha, fechavence:fechavence, saldo:saldo, abono:abono, ultimo_saldo:ultimo_saldo, medio_pago:medio_pago, referencia:referencia, numero_autorizacion:numero_autorizacion, num_retencion:num_retencion},
+                success: function(data) {
+                    console.log(data.estado)
+                    $('#verpagosedit').modal('toggle');
+                    $('#verpagos').modal('toggle');
+                    //$("#verpagosedit").modal("show");
+                    myFunction();
+                    //location.reload();
+                }
+            });
+    }
+
+    function AgregarPago(id){
+        //alert(id)
+        $.ajax({
+            url: "{{ path('realizar_pagos_modulo_compra') }}",
+            context: document.body,
+            method:'POST',
+            data: { id: id}
+        }).done(function(response) { 
+            if(response.length = 0){
+                alert('no hay datos para poner en la vista de agregar pagos');
+            }else{
+                $('#idfactura').val(response.idfactura);
+                $('#numero_autorizacion').val(response.numero);
+                $('#saldo').val(response.ultimosaldo);
+                $('#ultimo_saldo').val(response.ultimosaldo);
+                $('#abono').val(0);
+                $('#medio_pago').val(0);
+                $('#num_retencion').val('');
+                $('#referencia').val('');
+            }
+            /*if (aDatacodigo.length == 0) {
+                alert('no hay ningun edit')
+            }
+            if(aDatacodigo != 0){
+                var fecha = new Date(aDatacodigo[0][1]);
+                const formatear = f =>{
+                    const año = f.getFullYear();
+                    const mes = ("0" + (f.getMonth()+1)).substr(-2);
+                    const dia = ("0" + f.getDate()).substr(-2);
+                    return `${año}-${mes}-${dia}`
+                }
+                $('#fechaedit').val(formatear(fecha));
+                $('#saldoedit').val(aDatacodigo[0][2]);
+                $('#abonoedit').val(aDatacodigo[0][3]);
+                $('#ultimo_saldoedit').val(aDatacodigo[0][4]);
+                $('#medio_pagoedit').val(aDatacodigo[0][5]);
+                $('#referenciaedit').val(aDatacodigo[0][6]);
+                $('#numero_autorizacionedit').val(aDatacodigo[0][7]);
+                $('#num_retencionedit').val(aDatacodigo[0][8]);
+                $('#idpagoedit').val(aDatacodigo[0][0]);
+                console.log(aDatacodigo[0][7]);
+            }*/
+        });
+        $("#realizarpago").modal("show");
+    }
+
+    $('#abono').keyup(function () {
+            
+            abono = parseFloat(this.value);
+            pendiente = parseFloat($('#saldo').val());
+            if(saldo = 0){
+                //$('#mensajeabono').text('el abono excede el total del Saldo de la Factura');
+                $("#guardarpago").prop('disabled', true);
+            }else{
+                //$('#mensajeabono').text('');
+                $("#guardarpago").prop('disabled', false);
+            }
+            if(abono > pendiente){
+                $('#mensajeabono').text('el abono excede el total del Saldo de la Factura');
+                $("#guardarpago").prop('disabled', true);
+            }else{
+                $('#mensajeabono').text('');
+                $("#guardarpago").prop('disabled', false);
+            }
+
+            total = parseFloat(pendiente - abono);
+            $('#ultimo_saldo').val(total.toFixed(2));
+            //console.log(pendiente.toFixed(2),total);//ultimosaldo
+            
+    });
+
+                            var oTablepagototal = $("#pagototal-table").DataTable({
+                                columnDefs: [
+                                    {
+                                        targets: 1,
+                                        render: function (data, type, row) {
+                                            // Protocolo (http:// o https://)
+                                            var protocol = window.location.protocol;
+                                            // Host (nombre del dominio)
+                                            var host = window.location.host;
+
+                                            var rutaurl = protocol + '//'+host+'/comprobantes/factura/'+ row[0];
+                                            //return "<a href='http://localhost:8000/comprobantes/factura/" + row[1] + "'>" + data + "</a>";
+                                            return "<a href='"+rutaurl+"'>" + data + "</a>";
+                                        }
+                                    },
+                                    {
+                                        targets: 8,
+                                        data: null,
+                                        defaultContent: '<input type="checkbox" class="rowCheckbox">',
+                                        orderable: false
+                                    },
+                                    {"visible": false, "targets": [0]}
+                                ],
+                                responsive: true,
+                                autoWidth: false,
+                                ajax: {
+                                    url: "{{ path('reportecomprasxpagarpagototal') }}",
+                                    type: "GET",
+                                    data: function (d) {
+                                        d.cliente_id = $("#cliente_id").val(); // Aquí agregas el cliente_id a la solicitud AJAX
+                                    },
+                                    dataSrc: function(json) {
+                                        return json.data;
+                                    }
+                                },
+                                processing: true,
+                                serverSide: true,
+                                bSort: false,
+                                lengthMenu: [[20, 30, 50], [20, 30, 50]],
+                                language: {
+                                    processing: "Procesando...",
+                                    lengthMenu: "Mostrar _MENU_",
+                                    zeroRecords: "No se encontraron resultados",
+                                    emptyTable: "Ningún dato disponible en esta tabla",
+                                    info: "Mostrando del _START_ al _END_ de _TOTAL_ registros",
+                                    infoEmpty: "Mostrando del 0 al 0 de un total de 0 registros",
+                                    infoFiltered: "(filtrado de un total de _MAX_ registros)",
+                                    search: "Buscar:",
+                                    loadingRecords: "Cargando...",
+                                    paginate: {
+                                        first: "Primero",
+                                        last: "Último",
+                                        next: "Siguiente",
+                                        previous: "Anterior"
+                                    },
+                                    aria: {
+                                        sortAscending: ": Activar para ordenar la columna de manera ascendente",
+                                        sortDescending: ": Activar para ordenar la columna de manera descendente"
+                                    }
+                                },
+                                createdRow: function(row, data, dataIndex) {
+                                    // Asegúrate de que los atributos data-id y data-saldo se añadan correctamente
+                                    $(row).find('.rowCheckbox').attr('data-id', data[0]); // Ajusta según la columna que contiene el ID
+                                    $(row).find('.rowCheckbox').attr('data-no', data[1]);
+                                    $(row).find('.rowCheckbox').attr('data-fecha', data[2]);
+                                    $(row).find('.rowCheckbox').attr('data-cliente', data[3]);
+                                    $(row).find('.rowCheckbox').attr('data-saldo', data[6]); // Ajusta según la columna que contiene el saldo
+                                    $(row).find('.rowCheckbox').attr('data-estado', data[7]);
+                                    $(row).find('.rowCheckbox').attr('data-fechavence', data[8]);
+                                }
+                            });
+                            $('#pagototal-table_filter input').unbind();
+                            $('#pagototal-table_filter input').bind('keyup', function (e) {
+                                if (e.keyCode == 13) {
+                                    oTablepagototal.search($(this).val()).draw();
+                                }
+                            });
+
+                            var oTablehistorialpagototal = $("#historialpagototal-table").DataTable({
+                                columnDefs: [
+                                    {
+                                        targets: 1,
+                                        render: function (data, type, row) {
+                                            /*// Protocolo (http:// o https://)
+                                            var protocol = window.location.protocol;
+                                            // Host (nombre del dominio)
+                                            var host = window.location.host;
+
+                                            var rutaurl = protocol + '//'+host+'/app.php/comprobantes/factura/'+ row[0];
+                                            //return "<a href='http://localhost:8000/comprobantes/factura/" + row[1] + "'>" + data + "</a>";
+                                            return "<a href='"+rutaurl+"'>" + data + "</a>";*/
+                                            return row[1];
+                                        }
+                                    },
+                                    /*{
+                                        targets: 8,
+                                        data: null,
+                                        defaultContent: '<input type="checkbox" class="rowCheckbox">',
+                                        orderable: false
+                                    },*/
+                                    {
+                                        targets: 4,
+                                        render: function (data, type, row) {
+                                            // Protocolo (http:// o https://)
+                                            var protocol = window.location.protocol;
+                                            // Host (nombre del dominio)
+                                            var host = window.location.host;
+
+                                            //ubuntu
+                                            //var rutaurl = protocol + '//'+host+'/app.php/comprobantes/factura/'+ row[0];
+                                            //windows
+                                            var rutaurl = protocol + '//'+host+'/comprobantes/compra/ticket_cuentasxpagar_comprapagostotaleshistorial/'+ row[0];
+                                            var rutaurlpdf = protocol + '//'+host+'/comprobantes/compra/ticket_cuentasxpagar_compra_pdf_historial/'+ row[0];
+                                            //return "<a href='http://localhost:8000/comprobantes/factura/" + row[1] + "'>" + data + "</a>";
+                                            ticket =  '<a class="btn" target="_blank" href="'+rutaurl+'" title="Imprimir" ><i class="fa fa-print text-success"></i></a>';
+                                            pdf = '<a class="btn" target="_blank" href="'+rutaurlpdf+'" title="Imprimir" ><i class="fa fa-file-pdf-o text-danger"></i></a>'
+                                            return ticket+pdf;
+                                        }
+                                    },
+                                    {"visible": false, "targets": [0]}
+                                ],
+                                responsive: true,
+                                autoWidth: false,
+                                ajax: {
+                                    url: "{{ path('reportecomprasxpagarpagototalhistorial') }}",
+                                    type: "GET",
+                                    /*data: function (d) {
+                                        d.cliente_id = $("#cliente_id").val(); // Aquí agregas el cliente_id a la solicitud AJAX
+                                    },*/
+                                    dataSrc: function(json) {
+                                        return json.data;
+                                    }
+                                },
+                                processing: true,
+                                serverSide: true,
+                                bSort: false,
+                                lengthMenu: [[20, 30, 50], [20, 30, 50]],
+                                language: {
+                                    processing: "Procesando...",
+                                    lengthMenu: "Mostrar _MENU_",
+                                    zeroRecords: "No se encontraron resultados",
+                                    emptyTable: "Ningún dato disponible en esta tabla",
+                                    info: "Mostrando del _START_ al _END_ de _TOTAL_ registros",
+                                    infoEmpty: "Mostrando del 0 al 0 de un total de 0 registros",
+                                    infoFiltered: "(filtrado de un total de _MAX_ registros)",
+                                    search: "Buscar:",
+                                    loadingRecords: "Cargando...",
+                                    paginate: {
+                                        first: "Primero",
+                                        last: "Último",
+                                        next: "Siguiente",
+                                        previous: "Anterior"
+                                    },
+                                    aria: {
+                                        sortAscending: ": Activar para ordenar la columna de manera ascendente",
+                                        sortDescending: ": Activar para ordenar la columna de manera descendente"
+                                    }
+                                },
+                                createdRow: function(row, data, dataIndex) {
+                                    // Asegúrate de que los atributos data-id y data-saldo se añadan correctamente
+                                    /*$(row).find('.rowCheckbox').attr('data-id', data[0]); // Ajusta según la columna que contiene el ID
+                                    $(row).find('.rowCheckbox').attr('data-no', data[1]);
+                                    $(row).find('.rowCheckbox').attr('data-fecha', data[2]);
+                                    $(row).find('.rowCheckbox').attr('data-cliente', data[3]);
+                                    $(row).find('.rowCheckbox').attr('data-saldo', data[6]); // Ajusta según la columna que contiene el saldo
+                                    $(row).find('.rowCheckbox').attr('data-estado', data[7]);
+                                    $(row).find('.rowCheckbox').attr('data-fechavence', data[8]);*/
+                                }
+                            });
+                            $('#historialpagototal-table_filter input').unbind();
+                            $('#historialpagototal-table_filter input').bind('keyup', function (e) {
+                                if (e.keyCode == 13) {
+                                    oTablehistorialpagototal.search($(this).val()).draw();
+                                }
+                            });
+
+                            // Seleccionar o deseleccionar todos los checkboxes
+                            $('#selectAll').on('click', function () {
+                                var isChecked = $(this).prop('checked');
+                                $('.rowCheckbox').prop('checked', isChecked);
+                                calcularpagototal();
+                            });
+                            
+                            // Calcular el total cuando cambie un checkbox
+                            $(document).on('change', '.rowCheckbox', function () {
+                                calcularpagototal();
+                            });
+
+                            // Función para calcular el total de los saldos seleccionados
+                            function calcularpagototal() {
+                                var total = 0;
+                                var selectedItems = [];
+
+                                $('.rowCheckbox:checked').each(function () {
+                                    var saldo = $(this).data('saldo');
+                                    var saldoConPunto = saldo.replace(',', '.');
+                                    var saldoDecimal = parseFloat(saldoConPunto);
+
+                                    var no = $(this).data('no');
+                                    var cliente = $(this).data('cliente');
+                                    var estado = $(this).data('estado');
+                                    var fecha = $(this).data('fecha');
+                                    var fechavence = $(this).data('fechavence');
+                                    total += saldoDecimal;
+
+                                    // Guardar los datos seleccionados
+                                    selectedItems.push({
+                                        id: $(this).data('id'),
+                                        saldo: saldoDecimal,
+                                        no: no,
+                                        estado: estado,
+                                        fechavence: fechavence,
+                                        cliente: cliente,
+                                        fecha: fecha
+                                    });
+                                });
+                                console.log('selectedItems',selectedItems)
+                                $('#totalSaldo').text(total.toFixed(2));
+                                window.selectedItems = selectedItems;
+                            }
+
+                            // Función para crear y enviar un formulario en una nueva pestaña
+                            function abrirticketpagostotales() {
+                                // Crear una nueva ventana o pestaña
+                                var newWindow = window.open('', '_blank'); // '_blank' para abrir en una nueva pestaña
+
+                                // Crear el formulario HTML
+                                var form = $('<form>', {
+                                    'method': 'GET',
+                                    'action': '{{ path("generar_ticket_cuentasxpagar_comprapagostotales") }}'
+                                }).appendTo(newWindow.document.body);
+
+                                // Añadir un campo oculto con los datos
+                                $('<input>', {
+                                    'type': 'hidden',
+                                    'name': 'selectedItems',
+                                    'value': JSON.stringify(window.selectedItems)
+                                }).appendTo(form);
+
+                                // Enviar el formulario
+                                form.submit();
+                            }
+                            // Enviar los datos seleccionados mediante AJAX
+                            $('#guardarpagototal').on('click', function () {
+                                $('#mensajepagototalmodal').show();
+                                $("#mensajepagototalmodal").children().first().remove();
+                                var msg = "<div class='col-sm-12 alert alert-warning alert-dismissable' id='alert-warning'>" +
+                                    "<h4><strong>Procesando Solicitud!</strong></h4> <p>Por favor espere</p></div>";
+                                $("#mensajepagototalmodal").append(msg);
+                                if (window.selectedItems && window.selectedItems.length > 0) {
+                                    $.ajax({
+                                        url: "{{ path('reportecomprasxpagarpagototalguardar') }}",
+                                        method: "GET",
+                                        data: {
+                                            selectedItems: window.selectedItems
+                                        },
+                                        success: function (response) {
+                                            if(response.exito){
+                                                $("#mensajepagototalmodal").children().first().remove();
+                                                var msg = "<div class='col-sm-12 alert alert-success alert-dismissable' id='alert-warning'>" +
+                                                "<h4><strong>Procesando Exitoso!</strong></h4> <p>El pago fue exitoso y se aplico a cada una de las facturas</p></div>";
+                                                $("#mensajepagototalmodal").append(msg);
+                                                abrirticketpagostotales()
+                                                window.location.reload();
+                                            }
+                                        },
+                                        error: function (error) {
+                                            console.error(error);
+                                        }
+                                    });
+                                } else {
+                                    alert('No se ha seleccionado ninguna factura.');
+                                }
+                            });
+        function PagoTotal(){
+            cliente_id = $("#cliente_id").val();
+            if(cliente_id == null || cliente_id == ''){
+                $('#mensajepagototal').show();
+                $("#mensajepagototal").children().first().remove();
+                var msg = "<div class='col-sm-12 alert alert-warning alert-dismissable' id='alert-warning'>" +
+                    "<button type='button' class='close' data-dismiss='alert'>&times;</button>" +
+                    "<h4><strong>Advertencia!</strong></h4> <p>Debe seleccionar un Proveedor</p></div>";
+                $("#mensajepagototal").append(msg);
+                $("#alert-warning").fadeOut(6000);
+            }else{
+                $('#mensajepagototal').hide();
+                oTablepagototal.ajax.reload();
+                $("#pagototal").modal("show");
+            }
+        }
+
+        function HistorialPagoTotal(){
+            
+            oTablehistorialpagototal.ajax.reload();
+            $("#historialpagototal").modal("show");
+        }
+    </script>
+{% endblock %}

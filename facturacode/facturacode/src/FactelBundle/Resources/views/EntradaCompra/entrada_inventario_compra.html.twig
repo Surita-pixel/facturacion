@@ -1,0 +1,694 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+{% set secuencial = pto[0].secuencialEntradaInventario %}
+{% set cant = 9 - secuencial|length %}
+{% for i in 0..cant - 1 %}
+    {% set secuencial = 0 ~ secuencial %} 
+{% endfor %}
+{% block css %}
+    <!-- DataTables CSS -->
+    <link href="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.css')}}" rel="stylesheet">
+    <!-- DataTables Responsive CSS -->
+    <link href="{{asset('recursos/bower_components/datatables-responsive/css/dataTables.responsive.css')}}" rel="stylesheet">
+    <style>
+             .select-editable {
+                position:relative;
+                background-color:white;
+                border:solid grey 1px;
+                width:120px;
+                height:20px;
+            }
+            .select-editable select {
+                position:absolute;
+                top:0px;
+                left:0px;
+                font-size:14px;
+                border:none;
+                width:120px;
+                height:20px;
+                margin:0;
+            }
+            .select-editable input {
+                position:absolute;
+                top:0px;
+                left:0px;
+                width:100px;
+                
+                font-size:15px;
+                border:none;
+            }
+            .select-editable select:focus, .select-editable input:focus {
+                outline:none;
+            }
+        </style>
+{% endblock %}
+
+{% block panel_title %}
+    <i class="fa fa-bar-chart-o fa-fw"></i> Nueva Entrada de Inventario
+    <div class="pull-right">
+
+    </div>
+{% endblock %}
+
+{% block content %}
+    <div class="modal fade" id="search-client" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                    <h4 class="modal-title" id="myModalLabel">Seleccione el Cliente</h4>
+                </div>
+
+                <div class="modal-body">
+                    <div class="dataTable_wrapper table-responsive">  
+                        <table class="table table-bordered table-hover " id="client-table">
+                            <thead>
+                                <tr>
+                                <!--
+                                    <th style="width: 50%" >Nombre</th>
+                                    <th style="width: 40%" >Identificacion</th>
+                                    <th style="width: 100%">Direccion</th>
+                                    -->
+                                    <th style="width: 10%" >ID</th>
+                                    <th style="width: 10%" >Tipo Identificacion</th>
+                                    <th style="width: 30%" >Identificaci&oacute;n</th>
+                                    <th>Raz&oacute;n Social</th>
+                                    <th>Celular</th>
+                                    <th>Email</th>
+                                    <th>Direccion</th>
+                                    
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="search-product" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                
+                <div class="modal-header">
+                    <div id="mensajeAdvertencia2">
+
+                    </div>
+
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                    <h4 class="modal-title" id="myModalLabel">Seleccione un Producto</h4>
+                    
+                </div>
+
+                <div class="modal-body">
+                    <div class="dataTable_wrapper table-responsive">  
+                        <table class="table table-bordered table-hover " id="product-table">
+                            <thead>
+                                <tr>
+                                    {#<th style="width: 10%" >ID</th>
+                                    <th >C&oacute;digo </th>
+                                    <th >C&oacute;digo Auxiliar</th>
+                                    <th>Descripci&oacute;n de Producto</th>
+                                    <th>Precio Unidad</th>
+                                    <th>Stock</th>
+                                    <th>IVA</th>
+                                    <th>ICE</th>
+                                    <th>IRBPNR</th>
+                                    <th>TARIFA</th>
+                                    <th>TIENE SUBSIDIO</th>
+                                    <th>PRECIO SIN SUBSIDIO</th>#}
+                                    <th style="width: 10%" >ID</th>
+                                        <th >C&oacute;digo Principal</th>
+                                        <th >C&oacute;digo Auxiliar</th>
+                                        <th>Descripci&oacute;n</th>
+                                        <th>Costo Unitario</th>
+                                        <th>IVA</th>
+                                        <th>ICE</th>
+                                        <th>IRBPNR</th>
+                                        <th>tarifa</th>
+                                        <th>tiene subsidio </th>
+                                        <th>precio sin subsidio</th>
+                                        <th>Cantidad</th>
+                                        <th>stock</th>
+                                        <th>acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    {% for flashMessage in app.session.flashbag.get('notice') %}
+        <div class="col-sm-12 alert alert-danger alert-dismissable">
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+            <h4><strong>Ha ocurrido un error!</strong></h4>
+            <p>{{ flashMessage }}</p>
+        </div>
+    {% endfor %}
+    {% for flashMessage in app.session.flashbag.get('confirm') %}
+        <div class="col-sm-12 alert alert-success alert-dismissable">
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+            <p>{{ flashMessage }}</p>
+        </div>
+    {% endfor %}
+    <form method="POST" action="{{path('guardar-entradacompra-fisica')}}" id="formCargarCompra">
+        <div class="col-md-12">
+            <fieldset class="border col-sm-12">
+                <legend class="border">Datos Factura</legend>
+                <div class="form-group">
+                    <div class="col-sm-12 col-md-3"> 
+                        <label class="control-label">Fecha Emisi&oacute;n: *</label> 
+                        <input type="text" class="form-control" id="fecha" size="3" name="fechaEmision" required="required" /> 
+                    </div>
+                    <div class="col-md-8 col-md-offset-1">
+                        <label class="control-label">N&uacute;mero de Entrada*</label>
+                        <input type="text" id="numeroFactura" class="form-control" value="{{pto[0].establecimiento.codigo}}-{{pto[0].codigo}}-{{secuencial}}" name="numeroFactura" required="required" readonly>
+                        <input type="hidden" value="{{secuencial}}" id="secuencial" name="secuencial">
+                    </div>
+                    <!--<div class="col-md-3 col-md-offset-1">
+                        <label class="control-label">Numero Autorizacion*</label>
+                        <input type="text" id="numeroAutorizacion"  class="form-control" name="numeroAutorizacion" required="required" > 
+                    </div>-->
+                    <div class="col-md-12">
+                        <label class="control-label required" for="observacion">Observacion</label>
+                        <div class="col-sm-12">
+                            <input type="text" id="observacion" class="form-control" name="observacion" maxlength="100">
+                        </div>
+                    </div>
+                </div>
+                
+            </fieldset>
+            
+            <legend class="border">Productos</legend>
+            <div id="mensajeAdvertencia">
+
+            </div>
+            <!--<div class="col-sm-6 text-left">
+                <input type="text" id="buscarcodigo"  class="form-control" name="buscarcodigo" placeholder="Buscar por codigo">
+                <span id="resbuscar" style="color:red"></span>
+            </div>-->
+            <div class="col-sm-12 text-right">
+                <!--<button class="btn btn-info link-boton accion" id="nuevoProducto" type="button">
+                    <i class="glyphicon glyphicon-plus-sign icon-white"> Nuevo</i>
+                </button>-->
+                <button class="btn btn-info link-boton accion panel-plomo-back" data-toggle="modal" data-target="#search-product" type="button">
+                <i class="glyphicon glyphicon-search icon-white">Buscar</i>
+            </button>
+            </div>
+            <div class="dataTable_wrapper table-responsive col-lg-12">  
+                <table class="table table-striped table-bordered table-hover" id="productos">
+                    <thead>
+                    <thead>
+                        <tr>
+                            <th style="width: 120px">Cantidad *</th> 
+                            <th >Codigo</th> 
+                            <th>Descripci&oacute;n</th>
+                            <th>Costo Unitario</th>
+                            <th class="hidden">Descuento</th>
+                            <!--<th style="width: 80px" style="display:none">Con IVA?</th>-->
+                            <th>Total</th>
+                            <th style="display:none">ICE</th>
+                            <th>Acci&oacute;n</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-md-4" style="position:relative">
+        <br>
+        <br>
+            <div class="col-md-12">Total de Productos: <span id="totalproductos">0</span></div>
+        </div>
+        <div class="col-xs-12 col-sm-12 col-md-offset-8 col-md-4">
+            {#<div class="col-xs-10 col-sm-8 text-right">SubTotal Sin Impuesto</div> 
+            <div class="col-xs-2 col-sm-4">
+                <p class="" id="subTotalSinImpuesto">0.00</p>
+            </div>
+            <div class="col-xs-10 col-sm-8 text-right">Sub Total 12%</div>
+            <div class="col-xs-2 col-sm-4">
+                <p class="text-left" id="subTotal12">0.00</p>
+            </div>
+            <div class="col-xs-10 col-sm-8 text-right">Sub Total 0%</div>
+            <div class="col-xs-2 col-sm-4">
+                <p class="text-left" id="subTotal0">0.00</p>
+            </div>
+            <div class="col-xs-10 col-sm-8 text-right">Descuento</div>
+            <div class="col-xs-2 col-sm-4">
+                <p class="text-left" id="descuento">0.00</p>
+            </div>
+            <div class="col-xs-10 col-sm-8 text-right">Valor ICE</div>
+            <div class="col-xs-2 col-sm-4">
+                <p class="text-left" id="ice">0.00</p>
+            </div>
+            <div class="col-xs-10 col-sm-8 text-right">IVA 12%</div>
+            <div class="col-xs-2 col-sm-4">
+                <p class="text-left" id="iva12">0.00</p>
+            </div>#}
+            <br>
+            <br>
+            <div class="col-xs-10 col-sm-8 text-right">VALOR TOTAL</div>
+            <div class="col-xs-2 col-sm-4">
+                <p class="text-left" id="valorTotal">0.00</p>
+            </div>
+        </div>
+        <div class="col-lg-offset-3 col-lg-6 botones"> 
+            <button class="btn btn-success" type="submit" id="guardarCompra">
+                <i class="fa fa-save"></i>
+                Crear
+            </button>
+        </div>
+    </form>
+{% endblock %}
+
+{% block javascript %}
+    <script src="{{asset('recursos/bower_components/datatables/media/js/jquery.dataTables.min.js')}}"></script>
+    <script src="{{asset('recursos/bower_components/datatables-plugins/integration/bootstrap/3/dataTables.bootstrap.min.js')}}"></script>
+    <script src="{{asset('recursos/js/script.js')}}"></script>
+    
+    <script>
+            
+                {#var oTable2 = $("#product-table").dataTable({
+                        responsive: true,
+                        bAutoWidth: false,
+                        sAjaxSource: "{{ path('all_product4')}}",
+                        bProcessing: true,
+                        /*bServerSide: true,
+                        bSort: false,
+                        asStripeClasses: [],
+                        aLengthMenu: [[5, 10, 15], [5, 10, 15]],*/
+                        aoColumns: [{"bVisible": false}, null, null, null, null, null, {"bVisible": false}, {"bVisible": false}, {"bVisible": false}, {"bVisible": false}, {"bVisible": false}, {"bVisible": false}],
+                        language: {
+                            sProcessing: "Procesando...",
+                            sLengthMenu: "Mostrar _MENU_",
+                            sZeroRecords: "No se encontraron resultados",
+                            sEmptyTable: "Ningún dato disponible en esta tabla",
+                            sInfo: "Mostrando del _START_ al _END_ de _TOTAL_ registros",
+                            sInfoEmpty: "Mostrando del 0 al 0 de un total de 0 registros",
+                            sInfoFiltered: "(filtrado de un total de _MAX_ registros)",
+                            sInfoPostFix: "",
+                            sSearch: "Buscar:",
+                            sUrl: "",
+                            sInfoThousands: ",",
+                            sLoadingRecords: "Cargando...",
+                            oPaginate: {
+                                sFirst: "Primero",
+                                sLast: "Último",
+                                sNext: "Siguiente",
+                                sPrevious: "Anterior"
+                            },
+                            oAria: {
+                                sSortAscending: ": Activar para ordenar la columna de manera ascendente",
+                                sSortDescending: ": Activar para ordenar la columna de manera descendente"
+                            },
+                        },
+                    });#}
+                    /*$('#product-table_filter input').unbind();
+                    $('#product-table_filter input').bind('keyup', function (e) {
+                        if (e.keyCode == 13) {
+                            oTable2.fnFilter($(this).val());
+                        }
+                    });*/
+                    var oTable2 = $("#product-table").dataTable({
+                                responsive: true,
+                                bAutoWidth: false,
+                                sAjaxSource: "{{ path('all_product_cantidad_establecimiento')}}",
+                                bProcessing: true,
+                                bServerSide: true,
+                                bSort: false,
+                                asStripeClasses: [],
+                                aLengthMenu: [[5, 10, 15], [5, 10, 15]],
+                                aoColumns: [{"bVisible": false}, null, null, null, null, {"bVisible": false}, {"bVisible": false}, {"bVisible": false}, {"bVisible": false},{"bVisible": false},{"bVisible": false},null,null],
+                                columnDefs: [
+                                    {
+                                        targets: 13,
+                                        render: function(data, type, row) {
+                                            return '<button class="btn btn-primary btn-detalle" onclick="getdataproductosmodal(`'+row[0]+'`,`'+row[1]+'`,`'+row[2]+'`,`'+row[3]+'`,`'+row[4]+'`,`'+row[5]+'`,`'+row[6]+'`,`'+row[7]+'`,`'+row[8]+'`,`'+row[9]+'`,`'+row[10]+'`)">+</button>';
+                                        }
+                                    },
+                                    
+                                ],
+                                language: {
+                                    sProcessing: "Procesando...",
+                                    sLengthMenu: "Mostrar _MENU_",
+                                    sZeroRecords: "No se encontraron resultados",
+                                    sEmptyTable: "Ningún dato disponible en esta tabla",
+                                    sInfo: "Mostrando del _START_ al _END_ de _TOTAL_ registros",
+                                    sInfoEmpty: "Mostrando del 0 al 0 de un total de 0 registros",
+                                    sInfoFiltered: "(filtrado de un total de _MAX_ registros)",
+                                    sInfoPostFix: "",
+                                    sSearch: "Buscar:",
+                                    sUrl: "",
+                                    sInfoThousands: ",",
+                                    sLoadingRecords: "Cargando...",
+                                    oPaginate: {
+                                        sFirst: "Primero",
+                                        sLast: "Último",
+                                        sNext: "Siguiente",
+                                        sPrevious: "Anterior"
+                                    },
+                                    oAria: {
+                                        sSortAscending: ": Activar para ordenar la columna de manera ascendente",
+                                        sSortDescending: ": Activar para ordenar la columna de manera descendente"
+                                    },
+                                },
+                            });
+                    {#$('#product-table tbody').on('click', 'tr', function(e) {
+                        e.preventDefault();
+                        var aData = oTable2.fnGetData(this); // get datarow
+                        //console.log(aData);
+                        if (null !== aData && $("#idProducto" + aData[0]).val() != aData[0])  // null if we clicked on title row
+                        {
+                            
+                             $('#productos > tbody:last').append('<tr class = "filaProducto">'
+                                        + '<td><input type = "text" class= "hidden count" value = "' + aData + '"><input type = "text" value = "1" size= "4" name = "cantidad[' + aData[0] + ']" id="cantidad' + aData[0] + '" onchange = "calcularaValorTotalXProducto(' + aData[0] + ')"></td>'
+                                        + '<td><input type = "text" value = "' + aData[1] + '" id="codigoProducto' + aData[0] + '" name = "codigoProducto[' + aData[0] + ']" readonly></td>'
+                                        + '<td><input type = "text" class= "hidden" value = "' + aData[0] + '" id="idProducto' + aData[0] + '" name = "idProducto[' + aData[0] + ']"><input type = "text"  value = "' + aData[3] + '" id="nombreProducto' + aData[0] + '" name = "nombreProducto[' + aData[0] + ']" readonly></td>'
+                                        + '<td><input type = "text" size= "4"  value = "' + aData[4] + '" name = "precio[' + aData[0] + ']" id="precio' + aData[0] + '" required onchange = "calcularaValorTotalXProducto(' + aData[0] + ')" ></td>'
+                                        + '<td><input type = "text" value = "0" size= "4" name = "descuento[' + aData[0] + ']" id="descuento' + aData[0] + '" required onchange = "calcularaValorTotalXProducto(' + aData[0] + ')"></td>'
+                                        + '<td><input style="width: 70px" type="checkbox" id="tieneiva' + aData[0] + '" name = "tieneiva[' + aData[0] + ']" onchange = "calcularaValorTotalXProducto(' + aData[0] + ')"></td>'
+                                        + '<td id ="total' + aData[0]+ '" name = "total[' + aData[0] + ']"></td>'
+                                        + '<td><input type = "text" value = "0" size= "4" name = "ice[' + aData[0] + ']" id="ice' + aData[0] + '" onchange = "calcularaValorTotalXProducto(' + aData[0] + ')"></td>'
+                                        + "<td> <button class='btn btn-danger link-boton accion'  type='button' onclick = 'eliminarFila(this)'>"
+                                        + "<i class='glyphicon glyphicon-trash icon-white'></i></button></td>"
+                                        + '</tr>');
+                                
+                                calcularaValorTotalXProducto(aData[0]);
+                                $('#search-product').modal('toggle');
+                                $("#cantidad" + aData[0]).rules("add", {
+                                    required: true,
+                                    number: true,
+                                });
+                                $("#nombreProducto" + aData[0]).rules("add", {
+                                    required: true,
+                                });
+                                $("#precio" + aData[0]).rules("add", {
+                                    required: true,
+                                    number: true,
+                                });
+                                $("#descuento" + aData[0]).rules("add", {
+                                    required: true,
+                                    number: true,
+                                });
+                                $("#ice" + aData[0]).rules("add", {
+                                    required: true,
+                                    number: true,
+                                });
+
+                        } else if (null !== aData) {
+                            $("#mensajeAdvertencia").children().first().remove();
+                            var msg = "<div class='col-sm-12 alert alert-warning alert-dismissable' id='alert-warning'>" +
+                                    "<button type='button' class='close' data-dismiss='alert'>&times;</button>" +
+                                    "<p>El producto <strong>" + aData[3] + "</strong> ya se encuentra en la factura. Aumente la cantidad si lo necesita.</p></div>";
+                            $("#mensajeAdvertencia").append(msg);
+                            $('#search-product').modal('toggle');
+                            $("#alert-warning").fadeOut(6000);
+                        }
+                        totalprod();
+                    });#}
+                    function getdataproductosmodal(id,codprinci,codauxi,nombre,precio,iva,ice,irb,tarifa,tienesubsi,sinsubsi) {
+                                //var aData = oTable2.fnGetData(e);
+                                cantidad = $('#cantidadmodal'+id).val();
+                                // Tu cadena de datos separados por comas
+                                aData = id+','+codprinci+','+codauxi+','+nombre+','+precio+','+iva+','+ice+','+irb+','+tarifa+','+tienesubsi+','+sinsubsi;
+                                // Dividir la cadena en un array utilizando la coma como delimitador
+                                var aData = aData.split(',');
+                                //console.log(aData,precio2,precio3);
+                                // Imprimir el array resultante
+                                if (null !== aData && $("#idProducto" + id).val() != id)  // null if we clicked on title row
+                                {
+                                    var readOnlyICE = ice ? "" : 'readonly';
+                                    var readOnlyIRBPNR = irb ? "" : 'readonly';
+                                    /*$('#productos > tbody:last').append('<tr class = "filaProducto">'
+                                        + '<td><input type = "text" class= "hidden count" value = "' + aData + '"><input type = "text" value = "1" size= "4" name = "cantidad[' + aData[0] + ']" id="cantidad' + aData[0] + '" onchange = "calcularaValorTotalXProducto(' + aData[0] + ')"></td>'
+                                        + '<td><input type = "text" value = "' + aData[1] + '" id="codigoProducto' + aData[0] + '" name = "codigoProducto[' + aData[0] + ']" readonly></td>'
+                                        + '<td><input type = "text" class= "hidden" value = "' + aData[0] + '" id="idProducto' + aData[0] + '" name = "idProducto[' + aData[0] + ']"><input type = "text"  value = "' + aData[3] + '" id="nombreProducto' + aData[0] + '" name = "nombreProducto[' + aData[0] + ']" readonly></td>'
+                                        + '<td><input type = "text" size= "4"  value = "' + aData[4] + '" name = "precio[' + aData[0] + ']" id="precio' + aData[0] + '" required onchange = "calcularaValorTotalXProducto(' + aData[0] + ')" ></td>'
+                                        + '<td><input type = "text" value = "0" size= "4" name = "descuento[' + aData[0] + ']" id="descuento' + aData[0] + '" required onchange = "calcularaValorTotalXProducto(' + aData[0] + ')"></td>'
+                                        + '<td><input style="width: 70px" type="checkbox" id="tieneiva' + aData[0] + '" name = "tieneiva[' + aData[0] + ']" onchange = "calcularaValorTotalXProducto(' + aData[0] + ')"></td>'
+                                        
+                                        + '<td id ="total' + aData[0]+ '" name = "total[' + aData[0] + ']"></td>'
+                                        + '<td><input type = "text" value = "0" size= "4" name = "ice[' + aData[0] + ']" id="ice' + aData[0] + '" onchange = "calcularaValorTotalXProducto(' + aData[0] + ')"></td>'
+                                        + "<td> <button class='btn btn-danger link-boton accion'  type='button' onclick = 'eliminarFila(this)'>"
+                                        + "<i class='glyphicon glyphicon-trash icon-white'></i></button></td>"
+                                        + '</tr>');*/
+                                    $('#productos > tbody:last').append('<tr class = "filaProducto">'
+                                            + '<td><input type = "text" class= "hidden count" value = "' + aData + '"><input type = "text" value = "'+cantidad+'" size= "4" name = "cantidad[' + id + ']" id="cantidad' + id + '" onchange = "calcularaValorTotalXProducto(' + id + ')"></td>'
+                                            + '<td><input type = "text" value = "' + codprinci + '" id="codigoProducto' + id + '" name = "codigoProducto[' + id + ']" readonly></td>'
+                                            + '<td><input type = "text" class= "hidden" value = "' + id + '" id="idProducto' + id + '" name = "idProducto[' + id + ']"><input type = "text" value = "' + nombre + '" id="nombreProducto' + id + '" name = "nombreProducto[' + id + ']" readonly></td>'
+                                            
+                                            //+ '<td><input type = "text" value = "' + precio + '" size= "4" name = "precio[' + id + ']" id="precio' + id + '" required onchange = "calcularaValorTotalXProducto(' + id + ')"></td>'
+                                            /*+'<td>'
+                                                + '<div class="select-editable">'
+                                                        + '<select onchange="this.nextElementSibling.value=this.value;calcularaValorTotalXProducto(' + id + ')">'
+                                                            +'<option value = "' + precio + '"> '+ precio + '</option>'
+                                                            +'<option value = "' + precio2 + '"> '+ precio2 + '</option>'
+                                                            +'<option value = "' + precio3 + '"> '+ precio3 + '</option>'
+                                                        + '</select>'
+                                                        +'<input type="text" class="formcontrol" value = "' + precio + '" name = "precio[' + id + ']" id="precio' + id + '" onchange = "calcularaValorTotalXProducto(' + id + ')" />'
+                                                +'</div>'
+                                            +'</td>'*/
+                                            +'<td>'
+                                                + '<div class="select-editable">'
+                                                        + '<select onchange="this.nextElementSibling.value=this.value;calcularaValorTotalXProducto(' + id + ')">'
+                                                            +'<option value = "' + precio + '"> '+ precio + '</option>'
+                                                        + '</select>'
+                                                        +'<input type="text" class="formcontrol" value = "' + precio + '" name = "precio[' + id + ']" id="precio' + id + '" onchange = "calcularaValorTotalXProducto(' + id + ')" />'
+                                                +'</div>'
+                                            +'</td>'
+                                            + '<td class="hidden"><input type = "text" value = "0" size= "4" name = "descuento[' + id + ']" id="descuento' + id + '" required onchange = "calcularaValorTotalXProducto(' + id + ')"></td>'
+                                            + '<td style="display:none"><input style="width: 70px" type="checkbox" id="tieneiva' + id + '" name = "tieneiva[' + id + ']" onchange = "calcularaValorTotalXProducto(' + aData[0] + ')"></td>'
+                                            
+                                            + '<td id ="total' + id + '" name = "total[' + id + ']"></td>'
+                                            + '<td style="display:none"><input type = "text" value = "0" size= "4" name = "ice[' + id + ']" id="ice' + id + '" ' + readOnlyICE + ' onchange = "calcularaValorTotalXProducto(' + id + ')"></td>'
+                                            //+ '<td><input type = "text" value = "0" size= "4" name = "irbpnr[' + id + ']" id="irbpnr' + id + '" ' + readOnlyIRBPNR + ' onchange = "calcularaValorTotalXProducto(' + id + ')"></td>'
+                                            + "<td> <button class='btn btn-danger link-boton accion'  type='button' onclick = 'eliminarFila(this)'>"
+                                            + "<i class='glyphicon glyphicon-trash icon-white'></i></button></td>"
+                                            + '</tr>');
+                                    $('#productos input').keypress(function (e) {
+                                        if (e.which == 13) {
+                                            $(this).blur();
+                                        }
+                                    });
+                                    calcularaValorTotalXProducto(id);
+                                    //$('#search-product').modal('toggle');
+                                    $("#nombreProducto" + id).rules("add", {
+                                        required: true,
+                                        number: true,
+                                    });
+                                    $("#precio" + id).rules("add", {
+                                        required: true,
+                                        number: true,
+                                    });
+                                    $("#descuento" + id).rules("add", {
+                                        required: true,
+                                        number: true,
+                                    });
+                                    $("#ice" + id).rules("add", {
+                                        required: true,
+                                        number: true,
+                                    });
+                                    /*$("#irbpnr" + id).rules("add", {
+                                        required: true,
+                                        number: true,
+                                    });*/
+                                } else if (null !== aData) {
+                                    $("#mensajeAdvertencia").children().first().remove();
+                                    var msg = "<div class='col-sm-12 alert alert-warning alert-dismissable' id='alert-warning'>" +
+                                            "<button type='button' class='close' data-dismiss='alert'>&times;</button>" +
+                                            "<p>El producto <strong>" + nombre + "</strong> ya se encuentra en la factura. Aumente la cantidad si lo necesita.</p></div>";
+                                    $("#mensajeAdvertencia").append(msg);
+                                    //$('#search-product').modal('toggle');
+                                    $("#alert-warning").fadeOut(6000);
+                                }
+                    }
+                    $("form").keypress(function(e) {
+                        if (e.which == 13) {
+                            return false;
+                        }
+                    });
+
+        var count = 0;
+        $("#nuevoProducto").click(function (e) {
+            count = count + 1;
+            $('#productos > tbody:last').append('<tr class = "filaProducto">'
+                    + '<td><input type = "text" class= "hidden count" value = "' + count + '"><input type = "text" value = "1" size= "4" name = "cantidad[' + count + ']" id="cantidad' + count + '" onchange = "calcularaValorTotalXProducto(' + count + ')"><p style="font-size:11px">ingrese la existencia de ese producto</p></td>'
+                    + '<td><input type = "text" id="codigoProducto' + count + '" name = "codigoProducto[' + count + ']" onchange = "obteneridinput(' + count + ')"><br><span style="color:red" id="mensaje' + count + '"></span></td>'
+                    + '<td><input type = "text" class="hidden" id="idProducto' + count + '" value="[' + count + ']" name="idProducto[' + count + ']"><input type = "text" id="nombreProducto' + count + '" name = "nombreProducto[' + count + ']"> <input type"text" class="hidden" value="1" name="validarnuevo[' + count + ']"></td>'
+                    + '<td><input type = "text"  size= "4" name = "precio[' + count + ']" id="precio' + count + '" required onchange = "calcularaValorTotalXProducto(' + count + ')"></td>'
+                    + '<td><input type = "text" value = "0" size= "4" name = "descuento[' + count + ']" id="descuento' + count + '" required onchange = "calcularaValorTotalXProducto(' + count + ')"></td>'
+                    + '<td><input style="width: 70px" type="checkbox" id="tieneiva' + count + '" name = "tieneiva[' + count + ']" onchange = "calcularaValorTotalXProducto(' + count + ')"></td>'
+                    + '<td id ="total' + count + '" name = "total[' + count + ']"></td>'
+                    + '<td><input type = "text" value = "0" size= "4" name = "ice[' + count + ']" id="ice' + count + '" onchange = "calcularaValorTotalXProducto(' + count + ')"></td>'
+                    + "<td> <button class='btn btn-danger link-boton accion'  type='button' onclick = 'eliminarFila(this);eliminardisabled();'>"
+                    + "<i class='glyphicon glyphicon-trash icon-white'></i></button></td></tr>"
+                    + '</tr>');
+
+            $("#cantidad" + count).rules("add", {
+                required: true,
+                number: true,
+            });
+            $("#nombreProducto" + count).rules("add", {
+                required: true,
+            });
+            $("#precio" + count).rules("add", {
+                required: true,
+                number: true,
+            });
+            $("#descuento" + count).rules("add", {
+                required: true,
+                number: true,
+            });
+            $("#ice" + count).rules("add", {
+                required: true,
+                number: true,
+            });
+            totalprod();
+        });
+
+        $("#formCargarCompra").validate({
+            errorClass: "my-error-class",
+            validClass: "my-valid-class",
+            rules: {
+                nombre: {
+                    required: true,
+                },
+                email: {
+                    email: true,
+                },
+                tipoIdentificacion: {
+                    required: true,
+                },
+                identificacion: {
+                    required: true,
+                },
+            }
+
+        });
+        function calcularaValorTotalXProducto(pos) {
+            var cantidad = parseFloat($("#cantidad" + pos).val());
+            var precioUnitario = parseFloat($("#precio" + pos).val());
+            var descuento = parseFloat($("#descuento" + pos).val());
+            if (cantidad && precioUnitario && (descuento || descuento === 0)) {
+                var total = parseFloat(cantidad * precioUnitario - descuento);
+                $("#total" + pos).text(total.toFixed(2));
+                calcularResumenValores();
+            }
+        }
+        function eliminardisabled(){
+            var sub=0;
+            $("#productos tbody tr").each(function (index) {
+                var campo1, campo2, campo3;
+                $(this).children("td ").each(function (index2) {
+                    //console.log(index2);
+                    //campo1 = $(this).text();
+                    if(index2 == 1){
+                        campo1 = $(this).text();
+                        if(campo1 === 'codigo ya existe'){
+                            sub = sub + 1;
+                        }
+                    }
+                })
+                
+            })
+            if(sub > 0){
+                $("#guardarCompra").attr("disabled",true);
+            }else{
+                $("#guardarCompra").attr("disabled",false);
+            }
+            //alert(sub /*+ ' - ' + campo2 + ' - ' + campo3*/);
+            
+        }
+        function eliminarFila(e) {
+            $(e).parent().parent().remove();
+            calcularResumenValores();
+            totalprod();
+        }
+        function calcularResumenValores() {
+            var subTotalSinImpuesto = 0;
+            var subTotal12 = 0;
+            var subTotal0 = 0;
+            var descuento = 0;
+            var ice = 0;
+            var iva12 = 0;
+            var valorTotal = 0;
+
+            $("tr.filaProducto").each(function (index, element) {
+                var id = $(element).find(".count").val();
+               
+                if (parseFloat($("#total" + id).text()) && parseFloat($("#descuento" + id).val()) >= 0) {
+                    subTotalSinImpuesto += parseFloat($("#total" + id).text());
+                    descuento += parseFloat($("#descuento" + id).val());
+                    if ($("#tieneiva" + id).is(':checked')) {
+                        subTotal12 += parseFloat($("#total" + id).text());
+                        iva12 = subTotal12 * 12 / 100;
+                    } else {
+                        subTotal0 += parseFloat($("#total" + id).text());
+                    }
+
+                    ice += parseFloat($("#ice" + id).val());
+                }
+            });
+            $("#subTotalSinImpuesto").text(subTotalSinImpuesto.toFixed(2));
+            $("#subTotal12").text(subTotal12.toFixed(2));
+            $("#subTotal0").text(subTotal0.toFixed(2));
+            $("#descuento").text(descuento.toFixed(2));
+            $("#ice").text(ice.toFixed(2));
+            $("#iva12").text(iva12.toFixed(2));
+            valorTotal = subTotalSinImpuesto + iva12 + ice;
+            $("#valorTotal").text(valorTotal.toFixed(2));
+        }
+                        $('#client-table tbody').on('click', 'tr', function () {
+                            var aData = oTable.fnGetData(this); // get datarow
+                            if (null != aData)  // null if we clicked on title row
+                            {
+                                $("#idCliente").val(aData[0]);
+                                $("#tipoIdentificacion").val(aData[1]);
+                                $("#identificacion").val(aData[2]);
+                                $("#nombre").val(aData[3]);
+                                $("#celular").val(aData[4]);
+                                $("#email").val(aData[5]);
+                                $("#direccion").val(aData[6]);
+                                $('#search-client').modal('toggle');
+                                $('#nuevoCliente').prop('checked', false);
+                                $('#nuevoCliente').val(false);
+                            }
+                        });
+
+                        //var nFilas = $("#productos tr").length;
+                     /*   let filas = $("#productos").find('tbody tr').length;
+                    console.log(filas);*/
+                    function totalprod() {
+                        var nFilas = $("#productos tr").length;
+                        if(nFilas == 1){
+                            nFilas = 0;
+                            $('#totalproductos').text(nFilas);
+                        }else{
+                            $('#totalproductos').text(nFilas-1);
+                        }
+                        
+                    }
+                    /*$('#buscarcodigo').bind('keyup', function (e) {
+                        //$("#mi-boton").click(function () {
+                            var nFilas = $("#productos tr").length;
+                            //var nColumnas = $("#productos tr:last td").length;
+                            $('#totalproductos').text(nFilas);
+                            var msg = "Filas: "+nFilas;
+                            alert(msg);
+                    });*/
+                    
+        
+    </script>
+{% endblock %}

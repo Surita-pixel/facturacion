@@ -1,0 +1,144 @@
+{% extends "FactelBundle::Layout.html.twig" %}
+
+{% block panel_title %}
+<i class="fa fa-bar-chart-o fa-fw"></i> Carga masiva de productos
+<div class="pull-right">
+
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="col-md-12">
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <strong>Cómo cargar el archivo</strong>
+        </div>
+        <div class="panel-body">
+            <ol>
+                <li>Descargue la plantilla oficial con el botón verde (archivo <code>PlantillaCargaProductos.xls</code>).</li>
+                <li>Complete los datos a partir de la <strong>segunda fila</strong>: la primera fila debe ser el encabezado exactamente como en la plantilla.</li>
+                <li>Guarde el archivo en formato Excel (<code>.xls</code> o <code>.xlsx</code>) y súbalo con el formulario inferior.</li>
+                <li>Los productos se identifican por <strong>código principal + establecimiento</strong>: si ya existe, se actualiza; si no, se crea.</li>
+            </ol>
+            <p class="text-muted small">
+                Si deja vacía la columna <strong>Código establecimiento</strong>, se usará el establecimiento asociado a su <strong>punto de emisión</strong> por defecto.
+                El usuario debe tener punto de emisión configurado.
+            </p>
+        </div>
+    </div>
+
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <strong>Orden de columnas (de izquierda a derecha)</strong>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped table-condensed">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nombre en plantilla</th>
+                        <th>Obligatorio</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>Nombre</td>
+                        <td>Sí</td>
+                        <td>Nombre del producto o servicio tal como se mostrará en facturas y listados.</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>Codigo principal</td>
+                        <td>Sí (recomendado)</td>
+                        <td>SKU o código interno único <strong>por establecimiento</strong>. Si lo deja vacío, el sistema puede generar uno automáticamente.</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>Codigo auxiliar</td>
+                        <td>No</td>
+                        <td>Código adicional (barras, referencia de proveedor, etc.).</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>Precio unitario</td>
+                        <td>Sí</td>
+                        <td>Precio de venta unitario (número decimal, sin símbolo de moneda).</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>Codigo IVA</td>
+                        <td>Sí</td>
+                        <td>Código de porcentaje de IVA según el catálogo del sistema (ej. <code>2</code> para 12%). Si no existe, se intenta usar el código <code>2</code>.</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>Codigo ICE</td>
+                        <td>No</td>
+                        <td>Código ICE del catálogo; deje vacío si no aplica.</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td>Codigo IRBPNR</td>
+                        <td>No</td>
+                        <td>Código IRBPNR del catálogo; deje vacío si no aplica.</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td>Bien o servicio</td>
+                        <td>No</td>
+                        <td>
+                            Indique si es inventariable: <code>BIEN</code>, <code>1</code>, <code>S</code>, <code>SI</code> = bien (lleva stock).
+                            Cualquier otro valor o vacío se trata como <strong>servicio</strong> (stock forzado a 0).
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td>Stock</td>
+                        <td>No</td>
+                        <td>Cantidad en inventario (entero). Solo aplica a <strong>bienes</strong>; en servicios se ignora y el stock queda en 0.</td>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td>Codigo establecimiento</td>
+                        <td>No</td>
+                        <td>Código del establecimiento registrado en el sistema (mismo emisor). Vacío = establecimiento del punto de emisión del usuario.</td>
+                    </tr>
+                    <tr>
+                        <td>11</td>
+                        <td>Categoria</td>
+                        <td>No*</td>
+                        <td>Nombre de categoría; si no existe, se crea. Si está vacío, se usa la primera categoría del emisor (debe existir al menos una).</td>
+                    </tr>
+                    <tr>
+                        <td>12</td>
+                        <td>Subcategoria</td>
+                        <td>No*</td>
+                        <td>Nombre de subcategoría dentro de la categoría; si no existe, se crea. Si está vacío, se usa la primera subcategoría de la categoría elegida.</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="text-muted small">* Si no completa categoría/subcategoría, el sistema intentará valores por defecto; si no hay datos en su cuenta, la carga fallará con un mensaje claro.</p>
+        </div>
+    </div>
+
+    <div class="panel panel-default">
+        <div class="panel-heading"><strong>Ejemplo de fila (después del encabezado)</strong></div>
+        <div class="panel-body">
+            <pre class="small" style="white-space: pre-wrap; word-break: break-all;">Nombre	Codigo principal	Codigo auxiliar	Precio unitario	Codigo IVA	Codigo ICE	Codigo IRBPNR	Bien o servicio	Stock	Codigo establecimiento	Categoria	Subcategoria
+Arroz 1kg	PROD-001	AUX-001	2.50	2			BIEN	50	001	Abarrotes	Granos</pre>
+            <p class="text-muted small">En Excel cada valor va en su columna; el ejemplo anterior muestra el orden separado por tabulador (como en la plantilla descargada).</p>
+        </div>
+    </div>
+
+    {{ form_start(form) }}
+    {{ form_widget(form) }}
+    <div class="form-group">
+        <a href="{{ path('producto_plantilla_carga') }}" class="btn btn-success">
+            <i class="fa fa-download fa-fw"></i> Descargar plantilla oficial
+        </a>
+    </div>
+    {{ form_end(form) }}
+</div>
+{% endblock %}
